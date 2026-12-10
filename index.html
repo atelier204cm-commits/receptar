@@ -280,23 +280,36 @@ Pravidla:
 - Nečitelná místa doplň podle kontextu, ale nic nevymýšlej navíc. Když na fotce není recept, vrať {"error":"popis problému"}.`;
 function parseJ(t){if(typeof t==='object'&&t)return t;t=String(t||'').replace(/```(json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI nevrátila recept.');return JSON.parse(t.slice(a,b+1))}
 const b64=blob=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(blob)});
+function progress(t){const e=document.getElementById('aiprog');if(!e)return;const n=(t.match(/"cat"\s*:/g)||[]).length,k=(t.match(/"min"\s*:/g)||[]).length,nm=(t.match(/"name"\s*:\s*"([^"]+)"/)||[])[1];
+  e.textContent=k?`${nm||'Recept'}: ${n} surovin, ${k}. krok…`:n?`${nm||'Recept'}: ${n} surovin…`:nm?`Našel jsem: ${nm}`:'Čtu text z fotky…'}
+const MODELS={'gemini-3.5-flash':'Flash (přesný)','gemini-3.1-flash-lite':'Flash-Lite (nejrychlejší)','gemini-3-flash-preview':'Flash 3 preview','gemini-2.5-flash':'Flash 2.5 (starší)'};
+function genCfg(m,think){const c={responseMimeType:'application/json'};if(think){if(/^gemini-2\./.test(m))c.thinkingConfig={thinkingBudget:0};else c.thinkingConfig={thinkingLevel:'minimal'}}return c}
 async function gemini(imgs,text){
   const key=(S.cfg.key||'').trim();if(!key)throw new Error('Chybí Gemini API klíč. Vlož ho v Nastavení.');
   const parts=[{text:PROMPT+(text?'\n\nText receptu:\n'+text:'')}];
   for(const b of imgs)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(b)}});
-  const models=[...new Set([S.cfg.model||'gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'])];let last='';
+  const models=[...new Set([S.cfg.model||'gemini-3.5-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'])];let last='';
   for(const m of models){
-    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})})}
-    catch(e){throw new Error('Gemini není z této stránky dostupné. Funguje to v nainstalované verzi aplikace.')}
-    if(r.status===404){last=m+' neexistuje';continue}
-    if(r.status===429)throw new Error('Vyčerpán bezplatný limit Gemini, zkus to za chvíli.');
-    if(r.status===400||r.status===403)throw new Error('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.');
-    if(!r.ok){last='HTTP '+r.status;continue}
-    const j=await r.json();return parseJ((j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''))}
+    for(const think of [true,false]){
+      let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:genCfg(m,think)})})}
+      catch(e){throw new Error('Gemini není z této stránky dostupné. Funguje to v nainstalované verzi aplikace.')}
+      if(r.status===404){last=m+' neexistuje';break}
+      if(r.status===429)throw new Error('Vyčerpán bezplatný limit Gemini, zkus to za chvíli.');
+      if(r.status===403)throw new Error('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.');
+      if(r.status===400){const t=await r.text();if(/api.?key/i.test(t))throw new Error('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.');last='400';if(think)continue;break}
+      if(!r.ok){last='HTTP '+r.status;break}
+      let out='';
+      if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+        for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+          while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
+            try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');progress(out)}catch(e){}}}}
+      else{const t=await r.text();for(const line of t.split('\n'))if(line.startsWith('data:'))try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
+      if(S.cfg.model!==m){S.cfg.model=m;saveLocal()}
+      return parseJ(out)}}
   throw new Error('Gemini neodpovědělo ('+last+').')}
 async function claudeAI(imgs,text){
   const input=PROMPT+(text?'\n\nText receptu:\n'+text:'\n\nRecept je na přiložených fotkách.');
-  const opts={modelTier:'default'};if(imgs.length)opts.images=imgs;
+  const opts={modelTier:'default',onText:({text})=>progress(text)};if(imgs.length)opts.images=imgs;
   try{return parseJ(await AI.json(input,opts))}
   catch(e){if(e&&e.code==='rate_limited')throw new Error('Moc požadavků najednou, zkus to za minutu.');if(e&&e.code==='not_granted')throw new Error('Čtení receptů přes Claude nebylo povoleno.');throw new Error(e?.message||'Převod se nepovedl.')}}
 const engine=()=>S.cfg.engine==='gemini'&&S.cfg.key?'gemini':AI?'claude':S.cfg.key?'gemini':null;
@@ -325,13 +338,13 @@ async function convert(){
   if(!imgs.length&&!text){sc.err=sc.mode==='photo'?'Nejdřív přidej fotku receptu.':'Nejdřív vlož text receptu.';return render()}
   const eng=engine();
   if(!eng&&!text){sc.err='Pro čtení fotek je potřeba AI. Vlož Gemini klíč v Nastavení, nebo použij záložku Text.';return render()}
-  sc.busy=true;sc.err='';sc.msg=eng?'Čtu recept…':'Zpracovávám text…';render();
+  sc.busy=true;sc.err='';sc.msg=eng?'Čtu recept…':'Zpracovávám text…';render();const t0=Date.now(),tick=setInterval(()=>{const e=document.getElementById('aitime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);
   try{
     let raw;if(!eng)raw=heuristic(text);else if(eng==='claude'){if(imgs.length&&!AIimg)throw new Error('Tady nejde číst fotky přes Claude. Nastav Gemini klíč.');raw=await claudeAI(imgs,text)}else raw=await gemini(imgs,text);
     const r=normalize(raw);if(!r.ingredients.length&&!r.steps.length)throw new Error('Na fotce jsem nenašel recept. Zkus ostřejší fotku.');
     r.id=uid();r.createdAt=Date.now();if(imgs[0])r.thumb=await dataURL(await shrink(imgs[0],360,.6));
-    saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};go('recipe',r.id);toast('Hotovo. Projdi, jestli vše sedí.');
-  }catch(e){sc.busy=false;sc.err=e.message||String(e);render()}}
+    clearInterval(tick);saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};go('recipe',r.id);toast('Hotovo. Projdi, jestli vše sedí.');
+  }catch(e){clearInterval(tick);sc.busy=false;sc.err=e.message||String(e);render()}}
 
 /* ---------- timers & wake lock ---------- */
 const T=[];let actx=null,wl=null;
@@ -360,7 +373,7 @@ function vScan(){const sc=S.scan,eng=engine();
   :`<textarea class="in" id="ptext" placeholder="Vlož text receptu: název, suroviny a postup.">${esc(sc.text)}</textarea><p class="mut small">Tip: v aplikaci Fotky podrž prst na textu receptu, dej „Vybrat vše“ a „Kopírovat“, pak sem vlož.</p>`}
   <div style="margin:14px 0">${st}</div>
   <button class="btn pri blk" data-act="convert" ${sc.busy?'disabled':''}>${ic('spark')}Převést na recept</button>
-  ${sc.busy?`<div class="busy"><div class="spin"></div><div><b>${esc(sc.msg)}</b><div class="mut small">Obvykle to trvá 5 až 20 vteřin.</div></div></div>`:''}${sc.err?`<p class="err">${esc(sc.err)}</p>`:''}</div>`}
+  ${sc.busy?`<div class="busy"><div class="spin"></div><div><b>${esc(sc.msg)}</b><div class="mut small" id="aiprog">Posílám fotky…</div><div class="mut small" id="aitime"></div></div></div>`:''}${sc.err?`<p class="err">${esc(sc.err)}</p>`:''}</div>`}
 function grouped(r,fn){return CATS.map(([c,l,col])=>{const it=r.ingredients.map((x,i)=>[x,i]).filter(([x])=>x.cat===c);return it.length?`<div class="grp"><span class="dot" style="background:${col}"></span>${l}</div>${it.map(([x,i])=>fn(x,i)).join('')}`:''}).join('')}
 function vRecipe(){const r=S.recipes[S.cur];if(!r||r.deleted)return go('home');const k=factor(r);const sv=S.srv[r.id]||r.servings||1;
   return top('', 'home',`<button class="ib" data-act="edit" aria-label="Upravit">${ic('edit')}</button>`)+`<div class="cover ${r.thumb?'':'no'}" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':`<svg viewBox="0 0 24 24" style="color:#fff">${P.pot}</svg>`}</div>
@@ -401,7 +414,7 @@ function vSettings(){const eng=engine();return`<header class="top"><div class="w
   <div class="set"><h3>Čtení receptů</h3><p class="mut small">${AI?'V Claude čte fotky Claude a nic nastavovat nemusíš.':'Fotky přečte Google Gemini. Klíč je zdarma a zůstane jen v tomhle telefonu.'} Aktuálně: <b>${eng==='claude'?'Claude':eng==='gemini'?'Gemini':'nenastaveno'}</b>.</p>
   <label class="f" for="key">Gemini API klíč</label><input class="in" id="key" type="password" value="${esc(S.cfg.key||'')}" placeholder="AIza…" autocomplete="off">
   <p class="small" style="margin-top:8px">Klíč získáš zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
-  <label class="f" for="model">Model</label><select class="in" id="model">${['gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash','gemini-3.1-flash-lite'].map(m=>`<option ${(S.cfg.model||'gemini-3.5-flash')===m?'selected':''}>${m}</option>`).join('')}</select>
+  <label class="f" for="model">Model</label><select class="in" id="model">${Object.entries(MODELS).map(([m,l])=>`<option value="${m}" ${(S.cfg.model||'gemini-3.5-flash')===m?'selected':''}>${l}</option>`).join('')}</select>
   ${AI?`<label class="f" for="eng">Kdo čte recepty</label><select class="in" id="eng"><option value="auto" ${S.cfg.engine!=='gemini'?'selected':''}>Claude</option><option value="gemini" ${S.cfg.engine==='gemini'?'selected':''}>Gemini (s klíčem)</option></select>`:''}
   <button class="btn pri blk" data-act="saveCfg" style="margin-top:16px">Uložit</button></div>
   <div class="set"><h3>Ukládání</h3><p class="mut small">${sync==='cloud'?'Recepty se ukládají k tvému účtu Claude a jsou dostupné i na dalších zařízeních.':'Recepty se ukládají v tomhle telefonu.'} Celkem receptů: ${live().length}.</p>
@@ -413,7 +426,7 @@ function render(){const out=V[S.view]?.();if(typeof out!=='string')return;$('#ap
 function go(v,id){if(id!==undefined)S.cur=id;if(S.view==='cook'&&v!=='cook')lock(false);S.view=v;render();window.scrollTo(0,0);if(v==='cook'){lock(true);requestAnimationFrame(()=>$('#track')?.scrollTo(0,0))}}
 function bindView(){
   const qi=$('#q');if(qi)qi.oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
-  const fi=$('#file');if(fi)fi.onchange=async e=>{const fs=[...e.target.files];S.scan.err='';for(const f of fs){try{const b=await shrink(f);S.scan.imgs.push({blob:b,url:URL.createObjectURL(b)})}catch(x){S.scan.err=x.message}}render()};
+  const fi=$('#file');if(fi)fi.onchange=async e=>{const fs=[...e.target.files];S.scan.err='';for(const f of fs){try{const b=await shrink(f,1400,.78);S.scan.imgs.push({blob:b,url:URL.createObjectURL(b)})}catch(x){S.scan.err=x.message}}render()};
   const pt=$('#ptext');if(pt)pt.oninput=e=>{S.scan.text=e.target.value};
   const tr=$('#track');if(tr){tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);[...$('#bar').children].forEach((b,j)=>b.classList.toggle('on',j<=i))}}
   const ef=$('#ef');if(ef)ef.onsubmit=e=>{e.preventDefault();A.saveEdit()};
