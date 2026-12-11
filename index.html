@@ -137,7 +137,7 @@ h1{font-size:clamp(30px,8vw,40px)}h2{font-size:22px}h3{font-size:17px}
 body.hast{padding-bottom:calc(160px + env(safe-area-inset-bottom))}body.hast .sticky{bottom:calc(140px + env(safe-area-inset-bottom))}
 .ctimers{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 0;scrollbar-width:none}.ctimers:empty{display:none}
 .tm{flex:0 0 auto;width:min(84vw,340px)}
-.cook{grid-template-rows:auto minmax(0,1fr) auto auto!important}
+.cook{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
 .cmode{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:3px;flex:none}
 .cmode button{min-height:36px;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
 .cmode button.on{background:var(--bg);color:var(--ink);box-shadow:var(--sh)}
@@ -417,14 +417,28 @@ async function convert(){
   }catch(e){clearInterval(tick);sc.busy=false;const m=e&&e.message||String(e);sc.err=/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.':m;render()}}
 
 /* ---------- timers & wake lock ---------- */
-const T=[];let actx=null,wl=null;
-function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t+i*.35);g.gain.exponentialRampToValueAtTime(.4,t+i*.35+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.35+.28);o.start(t+i*.35);o.stop(t+i*.35+.3)}}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
-function startTimer(min,label){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}T.push({id:uid(),label,end:Date.now()+min*60000,done:false});drawTimers();toast('Minutka '+min+' min spuštěna')}
+let T=[];let actx=null,wl=null;try{T=JSON.parse(localStorage.getItem('receptar.timers')||'[]')}catch(e){T=[]}
+const saveT=()=>{try{localStorage.setItem('receptar.timers',JSON.stringify(T))}catch(e){}};
+const SOUNDS={bell:'Zvonek',beep:'Píp píp',ding:'Kuchyňská minutka',melody:'Jemná melodie',alarm:'Budík (výrazný)'};
+function ctx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(actx.state==='suspended')actx.resume();return actx}
+function tone(a,t,f,d,vol,type='sine',dec=true){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+(dec?d:d*1.0));o.start(t);o.stop(t+d+.05)}
+function playSound(name,volume){try{const a=ctx(),t=a.currentTime+.02,v=(volume??(S.cfg.vol??80))/100*.6;if(v<=0)return;
+  if(name==='beep')for(let i=0;i<4;i++)tone(a,t+i*.25,1000,.12,v,'square');
+  else if(name==='ding'){for(let i=0;i<3;i++){tone(a,t+i*.6,2093,.9,v);tone(a,t+i*.6,3136,.6,v*.4)}}
+  else if(name==='melody')[523,659,784,1047,784,1047].forEach((f,i)=>tone(a,t+i*.18,f,.35,v*.8,'triangle'));
+  else if(name==='alarm')for(let i=0;i<8;i++)tone(a,t+i*.14,i%2?880:1320,.12,v,'sawtooth');
+  else for(let i=0;i<3;i++){tone(a,t+i*.45,880,1.2,v);tone(a,t+i*.45,1760,.5,v*.3)}}catch(e){}}
+function alarm(){playSound(S.cfg.sound||'bell');try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function startTimer(min,label){try{ctx()}catch(e){}T.push({id:uid(),label,end:Date.now()+min*60000,done:false,rang:0});saveT();drawTimers();toast('Minutka '+min+' min spuštěna')}
 function drawTimers(){const now=Date.now();const html=T.map(t=>{const s=Math.max(0,Math.round((t.end-now)/1000));return`<div class="tm ${t.done?'done':''}"><b>${t.done?'Hotovo!':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}</b><span>${esc(t.label)}</span><button data-act="tstop" data-v="${t.id}" aria-label="Zrušit minutku">${ic('x')}</button></div>`}).join('');
   const c=$('#ctimers');if(c){c.innerHTML=html;$('#timers').innerHTML=''}else $('#timers').innerHTML=html;document.body.classList.toggle('hast',!!T.length&&!c)}
-setInterval(()=>{if(!T.length)return;const now=Date.now();for(const t of T)if(!t.done&&t.end<=now){t.done=true;beep();toast('Minutka: '+t.label)}drawTimers()},500);
-async function lock(on){try{if(on&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(S.view==='cook'&&document.visibilityState==='visible')lock(true)});
+function checkTimers(back){const now=Date.now();let ch=false;for(const t of T){if(!t.done&&t.end<=now){t.done=true;ch=true;const late=Math.round((now-t.end)/60000);toast(late>=1&&back?`Minutka „${t.label}“ doběhla před ${late} min`:'Minutka: '+t.label);t.rang=0}
+  if(t.done&&t.rang<12&&now-(t.last||0)>5000){t.last=now;t.rang++;alarm()}}if(ch)saveT();drawTimers()}
+setInterval(()=>{if(T.length)checkTimers(false)},500);
+function wlState(){const e=document.getElementById('wlpill');if(!e)return;const on=!!wl&&!wl.released;e.classList.toggle('ok',on);e.querySelector('span').textContent=S.cfg.allowSleep?'Displej může zhasnout':on?'Displej nezhasne':'Displej může zhasnout'}
+async function lock(on){try{if(on&&!S.cfg.allowSleep&&'wakeLock'in navigator){if(!wl||wl.released){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',wlState)}}else if(!on&&wl){await wl.release();wl=null}}catch(e){}wlState()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(S.view==='cook')lock(true);if(T.length)checkTimers(true)}});
+
 
 /* ---------- views ---------- */
 const scanArt=`<svg viewBox="0 0 132 150" aria-hidden="true"><rect x="14" y="10" width="104" height="132" rx="10" fill="#fff" transform="rotate(-4 66 76)"/><g transform="rotate(-4 66 76)"><rect x="28" y="26" width="58" height="8" rx="4" fill="#ff5a36"/><g fill="#e8ddd3"><rect x="28" y="46" width="76" height="5" rx="2.5"/><rect x="28" y="58" width="64" height="5" rx="2.5"/><rect x="28" y="70" width="70" height="5" rx="2.5"/><rect x="28" y="90" width="76" height="5" rx="2.5"/><rect x="28" y="102" width="50" height="5" rx="2.5"/><rect x="28" y="114" width="66" height="5" rx="2.5"/></g><circle cx="98" cy="30" r="9" fill="#ffcf3f"/></g><g class="scanline"><rect x="6" y="22" width="120" height="4" rx="2" fill="#ffcf3f"/><rect x="6" y="26" width="120" height="14" fill="#ffcf3f" opacity=".25"/></g></svg>`;
@@ -476,12 +490,13 @@ function vCook(){const r=S.recipes[S.cur];if(!r)return go('home');const k=factor
   const used=s=>{const u=usedIn(r,s);return u.length?`<div class="used">${u.map(x=>`<span><b>${esc(qtyStr(x,k))}</b> ${esc(x.name)}</span>`).join('')}</div>`:''};
   const tbtn=(s,i,cls)=>s.min?`<button class="${cls}" data-act="timer" data-v="${s.min}" data-l="Krok ${i+1}: ${esc(s.text.slice(0,40))}">${ic('clock')}${cls.includes('bigt')?'Spustit minutku ':'Minutka '}${s.min} min</button>`:'';
   const sw=`<div class="cmode" role="tablist"><button class="${mode==='steps'?'on':''}" data-act="cmode" data-v="steps">Po krocích</button><button class="${mode==='list'?'on':''}" data-act="cmode" data-v="list">Celý postup</button></div>`;
+  const wlp=`<div class="pill" id="wlpill" style="margin:0 16px 4px;justify-self:start"><i></i><span>Displej nezhasne</span></div>`;
   const hd=`<div class="hd"><button class="ib" data-act="go" data-v="recipe" aria-label="Zavřít vaření">${ic('x')}</button>${mode==='steps'?`<div class="bar" id="bar">${r.steps.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}<i></i></div>`:`<div style="flex:1;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(r.name)}</div>`}${sw}</div>`;
   if(mode==='list'){const d=new Set(S.done[r.id]||[]);
-    return`<div class="cook">${hd}<div class="clist">${r.steps.map((s,i)=>`<div class="cst ${d.has(i)?'done':''}" data-act="sdone" data-v="${i}" role="button" tabindex="0" aria-pressed="${d.has(i)}"><span class="no">${d.has(i)?ic('check'):i+1}</span><div><div class="tt">${esc(s.text)}</div>${used(s)}${s.min?`<div style="margin-top:10px">${tbtn(s,i,'chip tchip')}</div>`:''}</div></div>`).join('')}<p class="mut small" style="text-align:center">Klepnutím na krok ho odškrtneš.</p></div><div class="ctimers" id="ctimers"></div>
+    return`<div class="cook">${hd}${wlp}<div class="clist">${r.steps.map((s,i)=>`<div class="cst ${d.has(i)?'done':''}" data-act="sdone" data-v="${i}" role="button" tabindex="0" aria-pressed="${d.has(i)}"><span class="no">${d.has(i)?ic('check'):i+1}</span><div><div class="tt">${esc(s.text)}</div>${used(s)}${s.min?`<div style="margin-top:10px">${tbtn(s,i,'chip tchip')}</div>`:''}</div></div>`).join('')}<p class="mut small" style="text-align:center">Klepnutím na krok ho odškrtneš.</p></div><div class="ctimers" id="ctimers"></div>
     <div class="ft" style="grid-template-columns:1fr"><button class="btn pri" data-act="go" data-v="recipe">Hotovo, dobrou chuť</button></div></div>`}
   const slides=r.steps.map((s,i)=>`<section class="slide" data-i="${i}"><div class="k">Krok ${i+1} z ${N}</div><div class="tx">${esc(s.text)}</div>${used(s)}${tbtn(s,i,'btn but bigt')}</section>`).join('');
-  return`<div class="cook">${hd}
+  return`<div class="cook">${hd}${wlp}
   <div class="track" id="track">${slides}<section class="slide" style="justify-content:center;text-align:center;align-items:center"><svg viewBox="0 0 24 24" style="width:90px;color:var(--acc)">${P.pot}</svg><div class="tx" style="margin-top:14px">Dobrou chuť!</div><p class="mut">Recept ${esc(r.name)} je hotový.</p><button class="btn pri" data-act="go" data-v="recipe" style="margin-top:12px">Zpět k receptu</button></section></div>
   <div class="ctimers" id="ctimers"></div><div class="ft"><button class="btn" data-act="nav" data-v="-1">${ic('back')}Zpět</button><button class="btn pri" data-act="nav" data-v="1">Další</button></div></div>`}
 function vEdit(){const d=S.draft;if(!d)return go('home');const opt=c=>CATS.map(([v,l])=>`<option value="${v}" ${c===v?'selected':''}>${l}</option>`).join('');
@@ -506,19 +521,26 @@ function vSettings(){const eng=engine();return`<header class="top"><div class="w
   <label class="f" for="model">Model</label><select class="in" id="model">${Object.entries(MODELS).map(([m,l])=>`<option value="${m}" ${(S.cfg.model||'gemini-3.5-flash')===m?'selected':''}>${l}</option>`).join('')}</select>
   ${AI?`<label class="f" for="eng">Kdo čte recepty</label><select class="in" id="eng"><option value="auto" ${S.cfg.engine!=='gemini'?'selected':''}>Claude</option><option value="gemini" ${S.cfg.engine==='gemini'?'selected':''}>Gemini (s klíčem)</option></select>`:''}
   <button class="btn pri blk" data-act="saveCfg" style="margin-top:16px">Uložit</button></div>
+  <div class="set"><h3>Vaření a zvuky</h3>
+  <label class="f" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px"><span>Nechat displej při vaření zhasínat<br><span class="mut small" style="font-weight:500">Normálně displej během vaření nezhasne.</span></span><input type="checkbox" id="sleep" ${S.cfg.allowSleep?'checked':''} style="width:28px;height:28px;accent-color:var(--acc);flex:none"></label>
+  <label class="f" for="vol">Hlasitost zvuků: <b id="volv">${S.cfg.vol??80} %</b></label><input type="range" id="vol" min="0" max="100" step="5" value="${S.cfg.vol??80}" style="width:100%;accent-color:var(--acc);height:36px">
+  <label class="f">Zvuk minutky</label>${Object.entries(SOUNDS).map(([k,l])=>`<button class="fopt ${(S.cfg.sound||'bell')===k?'on':''}" data-act="snd" data-v="${k}"><span>${l}</span><span class="small mut">${(S.cfg.sound||'bell')===k?'Vybráno · ':''}přehrát</span></button>`).join('')}
+  <p class="mut small">Na iPhonu zvuk hraje, i když je zapnutý tichý režim, pokud to systém dovolí. Hlasitost určují i tlačítka na boku telefonu.</p></div>
   <div class="set"><h3>Ukládání</h3><p class="mut small">${sync==='cloud'?'Recepty se ukládají k tvému účtu Claude a jsou dostupné i na dalších zařízeních.':'Recepty se ukládají v tomhle telefonu.'} Celkem receptů: ${live().length}.</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="sample">Přidat ukázkový recept</button></div></div>
   <div class="set"><h3>Na plochu iPhonu</h3><p class="mut small">V Safari klepni na Sdílet a pak „Přidat na plochu“. Receptář se pak otevírá jako normální aplikace.</p></div></div>${tabs()}`}
 
 const V={home:vHome,scan:vScan,recipe:vRecipe,check:vCheck,cook:vCook,edit:vEdit,shop:vShop,settings:vSettings};
 function render(){const out=V[S.view]?.();if(typeof out!=='string')return;$('#app').innerHTML=out;document.body.classList.toggle('cooking',S.view==='cook');bindView();drawTimers()}
-function go(v,id){if(id!==undefined)S.cur=id;if(S.view==='cook'&&v!=='cook')lock(false);S.view=v;render();window.scrollTo(0,0);if(v==='cook'){lock(true);requestAnimationFrame(()=>$('#track')?.scrollTo(0,0))}}
+function go(v,id){if(id!==undefined)S.cur=id;if(S.view==='cook'&&v!=='cook')lock(false);S.view=v;render();window.scrollTo(0,0);if(v==='cook'){lock(true);setTimeout(wlState,0);requestAnimationFrame(()=>$('#track')?.scrollTo(0,0))}}
 function bindView(){
   const qi=$('#q');if(qi)qi.oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   const fi=$('#file');if(fi)fi.onchange=async e=>{const fs=[...e.target.files];S.scan.err='';for(const f of fs){try{const b=await shrink(f,2048,.88);S.scan.imgs.push({blob:b,url:URL.createObjectURL(b)})}catch(x){S.scan.err=x.message}}render()};
   const pt=$('#ptext');if(pt)pt.oninput=e=>{S.scan.text=e.target.value};
   const tr=$('#track');if(tr){tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);[...$('#bar').children].forEach((b,j)=>b.classList.toggle('on',j<=i))}}
   const ef=$('#ef');if(ef)ef.onsubmit=e=>{e.preventDefault();A.saveEdit()};
+  const sl=$('#sleep');if(sl)sl.onchange=e=>{S.cfg.allowSleep=e.target.checked;saveLocal();toast(e.target.checked?'Displej může při vaření zhasnout':'Displej při vaření nezhasne')};
+  const vo=$('#vol');if(vo){vo.oninput=e=>{$('#volv').textContent=e.target.value+' %'};vo.onchange=e=>{S.cfg.vol=+e.target.value;saveLocal();playSound(S.cfg.sound||'bell')}}
   const af=$('#addf');if(af)af.onsubmit=e=>{e.preventDefault();const v=$('#newi').value.trim();if(!v)return;S.shop.items.unshift({id:uid(),name:v,qty:'',from:'',done:false});saveShop();render();$('#newi').focus()};
 }
 function readDraft(){const d=S.draft;if(!$('#ef'))return d;d.name=$('#e_name').value.trim();d.servings=parseInt($('#e_srv').value)||null;d.time=$('#e_time').value.trim()||null;d.notes=$('#e_notes').value.trim()||null;
@@ -531,7 +553,7 @@ const A={
   go:v=>go(v),open:v=>go('recipe',v),scan:()=>{S.scan.err='';go('scan')},sample:fromSample,
   mode:v=>{S.scan.mode=v;S.scan.err='';render()},rmimg:v=>{S.scan.imgs.splice(+v,1);render()},convert,
   srv:v=>{const r=S.recipes[S.cur];const c=S.srv[r.id]||r.servings||1;S.srv[r.id]=Math.max(1,c+ +v);render()},
-  timer:(v,b)=>startTimer(+v,b.dataset.l||'Minutka'),tstop:v=>{const i=T.findIndex(t=>t.id===v);if(i>-1)T.splice(i,1);drawTimers()},
+  timer:(v,b)=>startTimer(+v,b.dataset.l||'Minutka'),tstop:v=>{const i=T.findIndex(t=>t.id===v);if(i>-1)T.splice(i,1);saveT();drawTimers()},
   check:()=>go('check'),
   cook:(v)=>{const r=S.recipes[S.cur],n=doubtCount(r);if(n&&v!=='force')return sheet(`<h2>Ještě ${n} ${n===1?'nejasné místo':n<5?'nejasná místa':'nejasných míst'}</h2><p class="mut">V receptu zůstalo něco, co jsem nepřečetl jistě. Radši to zkontroluj teď než u plotny.</p><div class="row"><button class="btn" data-act="cook" data-v="force">Přesto vařit</button><button class="btn pri" data-act="dgo">Zkontrolovat</button></div>`);closeSheet();go('cook')},
   dgo:()=>{closeSheet();if(S.view!=='recipe')go('recipe');setTimeout(A.dnext,60)},
@@ -583,6 +605,7 @@ const A={
       const nr={...n,...keep,mode:'best'};S.have[r.id]=[];S.srv[r.id]=undefined;saveRecipe(nr);clearInterval(tick);S.rereading=false;closeSheet();render();scrollTo(0,0);
       const dc=doubtCount(nr);toast(dc?`Přečteno přesněji. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Přečteno přesněji, bez nejasností.')}
     catch(e){clearInterval(tick);S.rereading=false;const m=e&&e.message||String(e);sheet(`<h2>Nepovedlo se</h2><p class="mut">${esc(/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu.':m)}</p><p class="small">Původní recept zůstal beze změny.</p><button class="btn blk" data-act="cls">Zavřít</button>`)}},
+  snd:v=>{S.cfg.sound=v;saveLocal();playSound(v);const y=scrollY;render();scrollTo(0,y)},
   clearAll:()=>sheet(`<h2>Smazat celý seznam?</h2><p class="mut">Zmizí všech ${S.shop.items.length} položek, koupené i nekoupené.</p><div class="row"><button class="btn" data-act="cls">Zrušit</button><button class="btn pri" data-act="clearAllOk">Smazat vše</button></div>`),
   clearAllOk:()=>{S.shopUndo=S.shop.items;S.shop.items=[];saveShop();closeSheet();render();toast('Seznam smazán')},
   copyShop:async()=>{const t=S.shop.items.filter(i=>!i.done).map(i=>'• '+i.name+(i.qty?' – '+i.qty:'')).join('\n');try{await navigator.clipboard.writeText(t);toast('Seznam zkopírován')}catch(e){sheet(`<h2>Nákupní seznam</h2><textarea class="in" readonly style="margin:12px 0">${esc(t)}</textarea><button class="btn blk" data-act="cls">Zavřít</button>`)}},
