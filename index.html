@@ -314,7 +314,20 @@ Pravidla:
 - Nečitelná místa doplň podle kontextu, ale nic nevymýšlej navíc.
 - VÍCE RECEPTŮ: pokud fotky obsahují víc různých receptů (např. dvě stránky kuchařky se dvěma jídly, kartička se dvěma recepty), přepiš jen ten první nebo nejúplnější a do "otherRecipes" vypiš názvy ostatních. Více stránek JEDNOHO receptu je v pořádku, pak "otherRecipes": [].
 - NEJISTOTY (velmi důležité): u každé suroviny a kroku vyplň "doubt", pokud si nejsi jistý: nečitelné nebo odhadnuté slovo, nejasné číslo nebo jednotka, množství, které neodpovídá běžnému receptu, přeškrtnutý či opravovaný text, useknutý okraj. Napiš krátce česky co přesně je nejisté a co jsi na fotce viděl, např. "Číslo může být 150 nebo 750 g" nebo "Slovo nečitelné, odhad: majoránka". Jinak null. Do "doubts" dej obecné problémy celého receptu (chybí část postupu, chybí počet porcí u receptu, kde na něm záleží, rozmazaná část stránky, text pokračuje na další stránce). Buď poctivý a raději upozorni víckrát než méně; chyba objevená až při vaření je horší. Když na fotce není recept, vrať {"error":"popis problému"}.`;
-function parseJ(t){if(typeof t==='object'&&t)return t;t=String(t||'').replace(/```(json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('AI nevrátila recept.');return JSON.parse(t.slice(a,b+1))}
+function topObjs(t){const out=[];let d=0,st=-1,inS=false,esc2=false;for(let i=0;i<t.length;i++){const c=t[i];if(inS){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inS=false;continue}
+  if(c==='"')inS=true;else if(c==='{'){if(d===0)st=i;d++}else if(c==='}'&&d>0){d--;if(d===0&&st>=0){out.push(t.slice(st,i+1));st=-1}}}return{out,rest:st>=0?t.slice(st):''}}
+function repair(t){let inS=false,e=false;const stack=[];for(const c of t){if(inS){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')inS=false;continue}if(c==='"')inS=true;else if(c==='{'||c==='[')stack.push(c);else if(c==='}'||c===']')stack.pop()}
+  let r=t;if(inS)r+='"';r=r.replace(/,\s*$/,'').replace(/,\s*"[^"]*"\s*:?\s*$/,'');while(stack.length)r+=stack.pop()==='{'?'}':']';return r}
+function pickRecipe(v){if(Array.isArray(v)){const rs=v.filter(x=>x&&typeof x==='object');if(!rs.length)throw new Error('none');const f={...rs[0]};f.otherRecipes=[...(f.otherRecipes||[]),...rs.slice(1).map(x=>x.name).filter(Boolean)];return f}
+  if(v&&Array.isArray(v.recipes))return pickRecipe(v.recipes);return v}
+function parseJ(t){if(typeof t==='object'&&t)return pickRecipe(t);t=String(t||'').replace(/```(json)?/gi,'').trim();
+  try{return pickRecipe(JSON.parse(t))}catch(e){}
+  const {out,rest}=topObjs(t);const objs=[];for(const o of out){try{objs.push(JSON.parse(o))}catch(e){}}
+  if(!objs.length&&rest){try{const o=JSON.parse(repair(rest));o._cut=true;objs.push(o)}catch(e){}}
+  if(!objs.length&&out.length){try{const o=JSON.parse(repair(out[0]));o._cut=true;objs.push(o)}catch(e){}}
+  const rec=objs.filter(o=>o&&(o.ingredients||o.steps||o.error||o.recipes));
+  if(rec.length)return pickRecipe(rec.length===1?rec[0]:rec);
+  throw new Error('AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.')}
 const b64=blob=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ko;fr.readAsDataURL(blob)});
 function progress(t){const e=document.getElementById('aiprog');if(!e)return;const n=(t.match(/"cat"\s*:/g)||[]).length,k=(t.match(/"min"\s*:/g)||[]).length,nm=(t.match(/"name"\s*:\s*"([^"]+)"/)||[])[1];
   e.textContent=k?`${nm||'Recept'}: ${n} surovin, ${k}. krok…`:n?`${nm||'Recept'}: ${n} surovin…`:nm?`Našel jsem: ${nm}`:'Čtu text z fotky…'}
@@ -380,7 +393,7 @@ function normalize(j){
   return sanity({name:String(j.name||'Nový recept').slice(0,120),servings:n(j.servings)?Math.round(n(j.servings)):null,time:j.time?String(j.time):null,source:j.source||null,
     ingredients:(Array.isArray(j.ingredients)?j.ingredients:[]).filter(i=>i&&i.name).map(i=>({name:String(i.name),qty:n(i.qty),unit:i.unit?String(i.unit):null,cat:CATN[i.cat]?i.cat:'spiz',note:i.note?String(i.note):null,doubt:d(i.doubt)})),
     steps:(Array.isArray(j.steps)?j.steps:[]).map(s=>typeof s==='string'?{text:s,min:null,doubt:null}:{text:String(s?.text||''),min:n(s?.min),doubt:d(s?.doubt)}).filter(s=>s.text),notes:j.notes?String(j.notes):null,
-    doubts:(Array.isArray(j.doubts)?j.doubts:[]).map(d).filter(Boolean),others:(Array.isArray(j.otherRecipes)?j.otherRecipes:[]).map(d).filter(Boolean).slice(0,6)})}
+    doubts:[...(j._cut?['Odpověď AI byla useknutá, část receptu může chybět. Porovnej s originálem.']:[]),...(Array.isArray(j.doubts)?j.doubts:[]).map(d).filter(Boolean)],others:(Array.isArray(j.otherRecipes)?j.otherRecipes:[]).map(d).filter(Boolean).slice(0,6)})}
 const IDB=(()=>{let p;const db=()=>p||(p=new Promise((ok,ko)=>{try{const r=indexedDB.open('receptar',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const tx=(m,f)=>db().then(d=>new Promise((ok,ko)=>{const t=d.transaction('img',m);const q=f(t.objectStore('img'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
   return{put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{}),get:k=>tx('readonly',s=>s.get(k)).catch(()=>null)}})();
@@ -401,7 +414,7 @@ async function convert(){
     const r=normalize(raw);if(!r.ingredients.length&&!r.steps.length)throw new Error('Na fotce jsem nenašel recept. Zkus ostřejší fotku.');
     r.id=uid();r.createdAt=Date.now();if(S.folder)r.folder=S.folder;if(imgs[0]){r.thumb=await dataURL(await shrink(imgs[0],360,.6));const o=[];for(const b of imgs)o.push(await shrink(b,1800,.82));await IDB.put(r.id,o);r.hasImg=o.length}
     clearInterval(tick);saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};const others=r.others||[];delete r.others;saveRecipe(r);go('recipe',r.id);const dc=doubtCount(r);if(others.length)sheet(`<h2>Vidím víc receptů</h2><p class="mut">Kromě „${esc(r.name)}“ je na fotce ${others.length===1?'ještě recept':'ještě tyto recepty'}: <b>${others.map(esc).join(', ')}</b>. Uložil jsem jen „${esc(r.name)}“.</p><p>Doporučuji fotit každý recept zvlášť, aby se nic nepomíchalo. Pokud potřebuješ, zakryj druhý recept rukou nebo fotku ořízni.</p><div class="row"><button class="btn" data-act="redo">Nafotit znovu</button><button class="btn pri" data-act="cls">Rozumím</button></div>`);if(!others.length)toast(dc?`Hotovo. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Hotovo, vše se přečetlo bez nejasností.');
-  }catch(e){clearInterval(tick);sc.busy=false;sc.err=e.message||String(e);render()}}
+  }catch(e){clearInterval(tick);sc.busy=false;const m=e&&e.message||String(e);sc.err=/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.':m;render()}}
 
 /* ---------- timers & wake lock ---------- */
 const T=[];let actx=null,wl=null;
