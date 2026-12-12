@@ -47,17 +47,20 @@ h1{font-size:clamp(30px,8vw,40px)}h2{font-size:22px}h3{font-size:17px}
 .ib:active{background:var(--card)}
 .ib svg,.btn svg,.tab svg{width:22px;height:22px}
 /* hero */
-.hero{background:var(--acc);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 34px;margin-bottom:22px;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:14px;align-items:end}
-.hero h1{font-size:clamp(40px,12vw,56px)}
-.hero p{margin:8px 0 0;opacity:.92;font-weight:500;max-width:30ch}
-.hero svg{width:132px;height:150px;display:block}
+.hero{background:var(--acc);color:#fff;padding:calc(40px + env(safe-area-inset-top)) 0 28px;margin-bottom:20px;overflow:hidden;position:relative;border-radius:0 0 28px 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(80px,24vw,116px);gap:14px;align-items:end}
+.hero h1{font-size:clamp(34px,10.5vw,52px)}
+.hero p{margin:8px 0 0;opacity:.94;font-weight:500;max-width:30ch;font-size:clamp(15px,4.2vw,17px);line-height:1.4}
+.hero svg{width:100%;height:auto;display:block}
+.hgear{position:absolute;top:calc(6px + env(safe-area-inset-top));right:max(8px,calc(50vw - 314px));color:#fff;background:rgba(255,255,255,.16)}
+.hgear:active{background:rgba(255,255,255,.28)!important}
 .scanline{animation:scan 2.6s ease-in-out infinite}
 @keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(92px)}}
 @media(prefers-reduced-motion:reduce){.scanline{animation:none}*{scroll-behavior:auto!important}}
 /* buttons */
 .btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;font-weight:700;background:var(--card);transition:transform .12s}
 .btn:active{transform:scale(.97)}
+.btn.pri{box-shadow:0 6px 16px -6px rgba(255,90,54,.6)}
 .btn.pri{background:var(--acc);color:var(--acc-ink)}
 .btn.but{background:var(--but);color:var(--but-ink)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line)}
@@ -66,25 +69,33 @@ h1{font-size:clamp(30px,8vw,40px)}h2{font-size:22px}h3{font-size:17px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1 1 140px}
 /* cards */
 .list{display:grid;gap:12px;margin:0 0 24px}
-.rc{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border-radius:var(--r);background:var(--card);text-align:left;width:100%}
-.rc .th{width:84px;height:84px;border-radius:14px;background:var(--acc-soft) center/cover;display:grid;place-items:center;font-weight:800;font-size:30px;color:var(--acc)}
-.rc h3{margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rc .chev{color:var(--mut)}
+.rc{display:grid;grid-template-columns:72px minmax(0,1fr) 14px;gap:14px;align-items:center;padding:10px 12px 10px 10px;border-radius:var(--r);background:var(--card);text-align:left;width:100%;transition:transform .12s}
+.rc:active{transform:scale(.985)}
+.rc .th{width:72px;height:72px;border-radius:16px;background:linear-gradient(140deg,var(--acc-soft),color-mix(in srgb,var(--but) 28%,var(--acc-soft))) center/cover;display:grid;place-items:center;font-weight:800;font-size:28px;color:var(--acc)}
+.rc .th[style]{background-size:cover;background-position:center}
+.rc h3{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rc .meta{margin-top:4px;font-size:14px;font-weight:600;color:var(--mut);line-height:1.35}
+.rc .meta i{font-style:normal;opacity:.6;padding:0 5px}
+.rc .chips{margin-top:7px}
+.rc .chev{color:var(--mut);font-size:24px;line-height:1;font-weight:500}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card2);white-space:nowrap}
+.chip{display:inline-flex;min-height:28px;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card2);white-space:nowrap}
 .chip svg{width:14px;height:14px}
-.search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--card);padding:0 16px;font-size:16px;margin-bottom:14px}
+.search{width:100%;min-height:50px;border-radius:16px;border:1.5px solid transparent;background:var(--card) no-repeat 14px center/20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23998d83' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E");padding:0 16px 0 44px;font-size:16px;margin-bottom:14px;-webkit-appearance:none;appearance:none}
+.search:focus{outline:0;border-color:color-mix(in srgb,var(--acc) 60%,transparent);background-color:var(--bg)}
 /* empty */
 .empty{text-align:center;padding:24px 10px 30px;border-radius:var(--r);background:var(--card)}
 .empty p{margin:8px auto 18px;max-width:34ch}
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .wrap{display:grid;grid-template-columns:1fr 1fr 92px 1fr 1fr;align-items:center;height:64px}
-.tab{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);padding:6px 0;position:relative}
+.tabs .wrap{display:grid;grid-template-columns:1fr 96px 1fr;align-items:center;height:64px}
+.tab{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut);padding:6px 0;min-height:56px;align-content:center;position:relative}
+.tab svg{width:24px;height:24px}
 .tab.on{color:var(--acc)}
 .tab .bd{position:absolute;top:0;right:calc(50% - 22px);background:var(--acc);color:#fff;font-size:11px;border-radius:99px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
-.cam{justify-self:center;width:66px;height:66px;margin-top:-26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,90,54,.45),0 0 0 6px var(--bg)}
+.cam{justify-self:center;width:68px;height:68px;margin-top:-30px;transition:transform .12s;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,90,54,.45),0 0 0 6px var(--bg)}
 .cam svg{width:30px;height:30px}
+.cam:active{transform:scale(.94)}
 /* recipe detail */
 .cover{height:220px;border-radius:0 0 28px 28px;background:var(--acc) center/cover;margin:-52px 0 18px;position:relative}
 .cover.no{background:var(--acc);display:grid;place-items:center}
@@ -103,7 +114,9 @@ h1{font-size:clamp(30px,8vw,40px)}h2{font-size:22px}h3{font-size:17px}
 .steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:15px}
 .tchip{margin-top:6px;background:var(--but);color:var(--but-ink)}
 .note{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:16px;white-space:pre-wrap}
-.sticky{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;margin-top:20px;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);border:1px solid var(--line)}
+.sticky .row{flex-wrap:nowrap;gap:8px}.sticky .row>.btn{flex:1 1 0;padding:0 12px}
+@media(max-width:370px){.sticky .btn svg{display:none}.sticky .row>.btn{padding:0 8px}}
+.sticky{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:15;margin-top:20px;padding:8px;border-radius:22px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh);border:1px solid var(--line)}
 /* checklist */
 .prog{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin:12px 0 4px}
 .prog i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
@@ -132,14 +145,23 @@ h1{font-size:clamp(30px,8vw,40px)}h2{font-size:22px}h3{font-size:17px}
 .bigt{margin-top:26px;align-self:flex-start;min-height:60px;font-size:18px}
 .cook .ft{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 .cook .ft .btn{min-height:58px}
-.timers{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;overflow-x:auto;padding:6px max(16px,calc(50vw - 304px));scrollbar-width:none}
+.timers{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;overflow-x:auto;padding:8px max(14px,calc(50vw - 306px));scrollbar-width:none;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+body:not(:has(.tabs)) .timers{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .timers:empty{display:none}.timers::-webkit-scrollbar{display:none}
-body.hast{padding-bottom:calc(160px + env(safe-area-inset-bottom))}body.hast .sticky{bottom:calc(140px + env(safe-area-inset-bottom))}
+body.hast{padding-bottom:calc(156px + env(safe-area-inset-bottom))}body.hast .sticky{bottom:calc(132px + env(safe-area-inset-bottom))}
+body:not(:has(.tabs)){padding-bottom:calc(24px + env(safe-area-inset-bottom))}body.hast:not(:has(.tabs)){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.hast .tabs{border-top-color:transparent}
+body:not(:has(.tabs)) .sticky{bottom:calc(12px + env(safe-area-inset-bottom))}body.hast:not(:has(.tabs)) .sticky{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.hast .cam{margin-top:-4px;width:56px;height:56px;box-shadow:0 6px 16px rgba(255,90,54,.4)}body.hast .cam svg{width:26px;height:26px}
+@media(max-width:370px){.timers .tm span,.ctimers .tm span{max-width:88px}}
 .ctimers{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 0;scrollbar-width:none}.ctimers:empty{display:none}
-.tm{flex:0 0 auto;width:min(84vw,340px)}
+.tm{flex:0 0 auto;width:auto;max-width:min(78vw,300px)}
 .cook{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
-.cmode{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:3px;flex:none}
-.cmode button{min-height:36px;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.wlrow{display:flex;flex-direction:column-reverse;align-items:center;gap:8px;padding:0 16px 8px}
+.wlrow .cmode{width:100%;max-width:420px}
+.wlrow .pill{font-size:12px;padding:4px 10px;background:transparent;color:var(--mut)}
+.cmode{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;flex:none}
+.cmode button{min-height:42px;font-size:15px!important;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
 .cmode button.on{background:var(--bg);color:var(--ink);box-shadow:var(--sh)}
 .clist{overflow-y:auto;padding:8px 16px 16px}
 .cst{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:16px 14px;border-radius:18px;background:var(--card);margin-bottom:10px;text-align:left;width:100%}
@@ -154,9 +176,9 @@ body.hast{padding-bottom:calc(160px + env(safe-area-inset-bottom))}body.hast .st
 .fopt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 16px;border-radius:14px;background:var(--card);margin-bottom:8px;font-weight:700;text-align:left}
 .fopt.on{background:var(--acc-soft);color:var(--acc)}.fopt svg{width:20px;height:20px}
 .flist{max-height:45vh;overflow-y:auto;margin:12px 0}
-.tm{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 14px;box-shadow:var(--sh)}
-.tm b{font-size:22px;font-variant-numeric:tabular-nums}
-.tm span{flex:1;font-size:13px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tm{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 4px 4px 14px;min-height:48px}
+.tm b{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm span{flex:1;font-size:13px;opacity:.75;max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tm.done{background:var(--but);color:var(--but-ink);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.03)}}
 .tm button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(127,127,127,.2)}
@@ -177,7 +199,7 @@ textarea.in{min-height:180px;resize:vertical;line-height:1.45}
 .thumbs button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
 .thumbs button svg{width:16px;height:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:14px;padding:4px;margin-bottom:16px}
-.seg button{min-height:40px;border-radius:11px;font-weight:700;color:var(--mut)}
+.seg button{min-height:44px;padding:4px 8px;line-height:1.2;border-radius:11px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:var(--sh)}
 .busy{display:flex;gap:12px;align-items:center;padding:16px;border-radius:16px;background:var(--card);margin-top:14px}
 .spin{width:24px;height:24px;border-radius:50%;border:3px solid var(--card2);border-top-color:var(--acc);animation:sp 0.8s linear infinite;flex:none}
@@ -479,13 +501,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const scanArt=`<svg viewBox="0 0 132 150" aria-hidden="true"><rect x="14" y="10" width="104" height="132" rx="10" fill="#fff" transform="rotate(-4 66 76)"/><g transform="rotate(-4 66 76)"><rect x="28" y="26" width="58" height="8" rx="4" fill="#ff5a36"/><g fill="#e8ddd3"><rect x="28" y="46" width="76" height="5" rx="2.5"/><rect x="28" y="58" width="64" height="5" rx="2.5"/><rect x="28" y="70" width="70" height="5" rx="2.5"/><rect x="28" y="90" width="76" height="5" rx="2.5"/><rect x="28" y="102" width="50" height="5" rx="2.5"/><rect x="28" y="114" width="66" height="5" rx="2.5"/></g><circle cx="98" cy="30" r="9" fill="#ffcf3f"/></g><g class="scanline"><rect x="6" y="22" width="120" height="4" rx="2" fill="#ffcf3f"/><rect x="6" y="26" width="120" height="14" fill="#ffcf3f" opacity=".25"/></g></svg>`;
 function top(title,back,right=''){return`<header class="top"><div class="wrap">${back?`<button class="ib" data-act="go" data-v="${back}" aria-label="Zpět">${ic('back')}</button>`:'<span class="ib"></span>'}<div class="t">${esc(title)}</div>${right||'<span class="ib"></span>'}</div></header>`}
 function tabs(){const n=S.shop.items.filter(i=>!i.done).length;const t=(v,i,l)=>`<button class="tab ${S.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}<span>${l}</span>${v==='shop'&&n?`<span class="bd">${n}</span>`:''}</button>`;
-  return`<nav class="tabs"><div class="wrap">${t('home','book','Recepty')}<span></span><button class="cam" data-act="scan" aria-label="Vyfotit recept">${ic('cam')}</button>${t('shop','cart','Nákup')}${t('settings','gear','Nastavení')}</div></nav>`}
-function card(r){const ni=r.ingredients.length;return`<button class="rc" data-act="open" data-v="${r.id}"><div class="th" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':esc((r.name||'?')[0].toUpperCase())}</div><div><h3>${esc(r.name)}</h3><div class="chips">${r.time?`<span class="chip">${ic('clock')}${esc(r.time)}</span>`:''}${r.folder&&!S.folder?`<span class="chip">${ic('folder')}${esc(r.folder)}</span>`:''}${doubtCount(r)?`<span class="chip wchip">${doubtCount(r)} ke kontrole</span>`:''}<span class="chip">${pl(ni,'surovina','suroviny','surovin')}</span>${r.servings?`<span class="chip">${r.servings} porcí</span>`:''}</div></div><span class="chev">›</span></button>`}
+  return`<nav class="tabs"><div class="wrap">${t('home','book','Recepty')}<button class="cam" data-act="scan" aria-label="Vyfotit recept">${ic('cam')}</button>${t('shop','cart','Nákup')}</div></nav>`}
+function card(r){const ni=r.ingredients.length;return`<button class="rc" data-act="open" data-v="${r.id}"><div class="th" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':esc((r.name||'?')[0].toUpperCase())}</div><div><h3>${esc(r.name)}</h3><div class="meta">${[r.time?esc(r.time):'',pl(ni,'surovina','suroviny','surovin'),r.servings?pl(r.servings,'porce','porce','porcí'):''].filter(Boolean).join('<i>·</i>')}</div>${(r.folder&&!S.folder)||doubtCount(r)?`<div class="chips">${r.folder&&!S.folder?`<span class="chip">${ic('folder')}${esc(r.folder)}</span>`:''}${doubtCount(r)?`<span class="chip wchip">${doubtCount(r)} ke kontrole</span>`:''}</div>`:''}</div><span class="chev">›</span></button>`}
 function vHome(){const all=live();const f=S.q.trim().toLowerCase();const fs=folders();if(S.folder&&!fs.includes(S.folder))S.folder='';
   let list=S.folder?all.filter(r=>r.folder===S.folder):all;if(f)list=list.filter(r=>(r.name+' '+r.ingredients.map(i=>i.name).join(' ')).toLowerCase().includes(f));
   const cnt=n=>all.filter(r=>r.folder===n).length;
   const chips=`<div class="folds"><button class="fchip ${S.folder?'':'on'}" data-act="fsel" data-v="">Vše <small>${all.length}</small></button>${fs.map(n=>`<button class="fchip ${S.folder===n?'on':''}" data-act="fsel" data-v="${esc(n)}">${ic('folder')}${esc(n)} <small>${cnt(n)}</small></button>`).join('')}<button class="fchip add" data-act="fnew">${ic('plus')}Složka</button></div>`;
-  return`<section class="hero"><div class="wrap"><div><h1>Receptář</h1><p>Vyfoť recept z knihy nebo z papírku a uvař ho krok za krokem.</p></div>${scanArt}</div></section>
+  return`<section class="hero"><button class="ib hgear" data-act="go" data-v="settings" aria-label="Nastavení">${ic('gear')}</button><div class="wrap"><div><h1>Receptář</h1><p>Vyfoť recept z knihy nebo z papírku a uvař ho krok za krokem.</p></div>${scanArt}</div></section>
   <div class="wrap">${all.length||fs.length?`<input class="search" id="q" type="search" placeholder="Hledat recept nebo surovinu" value="${esc(S.q)}" autocomplete="off">${chips}
   ${S.folder?`<div class="sec" style="margin:4px 0 12px"><h2>${esc(S.folder)}</h2><button class="chip" data-act="fedit">Upravit složku</button></div>`:''}
   <div class="list">${list.map(card).join('')||`<p class="mut">${f?'Nic nenalezeno.':'Složka je prázdná. Recept do ní přidáš v jeho detailu tlačítkem Složka, nebo ho rovnou vyfoť, když je složka otevřená.'}</p>`}</div>`
@@ -525,7 +547,7 @@ function vCook(){const r=S.recipes[S.cur];if(!r)return go('home');const k=factor
   const used=s=>{const u=usedIn(r,s);return u.length?`<div class="used">${u.map(x=>`<span><b>${esc(qtyStr(x,k))}</b> ${esc(x.name)}</span>`).join('')}</div>`:''};
   const tbtn=(s,i,cls)=>s.min?`<button class="${cls}" data-act="timer" data-v="${s.min}" data-l="Krok ${i+1}: ${esc(s.text.slice(0,40))}">${ic('clock')}${cls.includes('bigt')?'Spustit minutku ':'Minutka '}${s.min} min</button>`:'';
   const sw=`<div class="cmode" role="tablist"><button class="${mode==='steps'?'on':''}" data-act="cmode" data-v="steps">Po krocích</button><button class="${mode==='list'?'on':''}" data-act="cmode" data-v="list">Celý postup</button></div>`;
-  const wlp=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 6px"><div class="pill" id="wlpill"><i></i><span>Displej nezhasne</span></div>${sw}</div>`;
+  const wlp=`<div class="wlrow"><div class="pill" id="wlpill"><i></i><span>Displej nezhasne</span></div>${sw}</div>`;
   const auto=S.cfg.autoRead!==false;const hd=`<div class="hd"><button class="ib" data-act="go" data-v="recipe" aria-label="Zavřít vaření">${ic('x')}</button>${mode==='steps'&&!S.cfg.ttsOff?`<button class="ib" data-act="autoread" aria-label="${auto?'Vypnout':'Zapnout'} automatické předčítání" style="color:${auto?'var(--acc)':'var(--mut)'}">${ic(auto?'spk':'mute')}</button>`:''}${mode==='steps'?`<div class="bar" id="bar">${r.steps.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}<i></i></div>`:`<div style="flex:1;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(r.name)}</div>`}</div>`;
   if(mode==='list'){const d=new Set(S.done[r.id]||[]);
     return`<div class="cook">${hd}${wlp}<div class="clist">${r.steps.map((s,i)=>`<div class="cst ${d.has(i)?'done':''}" data-act="sdone" data-v="${i}" role="button" tabindex="0" aria-pressed="${d.has(i)}"><span class="no">${d.has(i)?ic('check'):i+1}</span><div><div class="tt">${esc(s.text)}</div>${used(s)}<div style="display:flex;flex-wrap:wrap;align-items:center">${S.cfg.ttsOff?'':`<button class="say" data-act="say" data-v="s${i}" data-lbl="Přečíst" aria-label="Přečíst krok">${ic('play')}<span>Přečíst</span></button>`}${s.min?tbtn(s,i,'chip tchip'):''}</div></div></div>`).join('')}<p class="mut small" style="text-align:center">Klepnutím na krok ho odškrtneš.</p></div><div class="ctimers" id="ctimers"></div>
@@ -549,7 +571,7 @@ function vShop(){const it=S.shop.items;const open=it.filter(i=>!i.done),done=it.
   return`<header class="top"><div class="wrap">${it.length?`<button class="ib" data-act="clearAll" aria-label="Smazat celý seznam" style="color:var(--warn)">${ic('trash')}</button>`:'<span class="ib"></span>'}<div class="t"></div>${it.length?`<button class="ib" data-act="copyShop" aria-label="Kopírovat seznam">${ic('copy')}</button>`:'<span class="ib"></span>'}</div></header><div class="wrap"><h1 style="margin:0 0 16px">Nákup</h1>
   <form class="add" id="addf"><input class="in" id="newi" placeholder="Přidat položku" autocomplete="off"><button class="btn pri" aria-label="Přidat">${ic('plus')}</button></form>
   ${it.length?open.map(row).join('')+(done.length?`<div class="grp" style="justify-content:space-between">V košíku (${done.length})<button class="chip" data-act="clearDone">Smazat koupené</button></div>${done.map(row).join('')}`:'')+`<div style="text-align:center;margin:22px 0 10px"><button class="btn ghost" data-act="clearAll" style="color:var(--warn)">${ic('trash')}Smazat vše</button></div>`:`<div class="empty"><h2>Seznam je prázdný</h2><p class="mut">Co ti u receptu chybí, se objeví tady. Stačí v receptu dát „Mám vše?“ a pak „Do nákupu“.</p></div>`}</div>${tabs()}`}
-function vSettings(){const eng=engine();return`<header class="top"><div class="wrap"><span class="ib"></span><div class="t"></div><span class="ib"></span></div></header><div class="wrap"><h1 style="margin:0 0 18px">Nastavení</h1>
+function vSettings(){const eng=engine();return`<header class="top"><div class="wrap"><button class="ib" data-act="go" data-v="home" aria-label="Zpět">${ic('back')}</button><div class="t"></div><span class="ib"></span></div></header><div class="wrap"><h1 style="margin:0 0 18px">Nastavení</h1>
   <div class="set"><h3>Čtení receptů</h3><p class="mut small">${AI?'V Claude čte fotky Claude a nic nastavovat nemusíš.':'Fotky přečte Google Gemini. Klíč je zdarma a zůstane jen v tomhle telefonu.'} Aktuálně: <b>${eng==='claude'?'Claude':eng==='gemini'?'Gemini':'nenastaveno'}</b>.</p>
   <label class="f" for="key">Gemini API klíč</label><input class="in" id="key" type="password" value="${esc(S.cfg.key||'')}" placeholder="AIza…" autocomplete="off">
   <p class="small" style="margin-top:8px">Klíč získáš zdarma na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
