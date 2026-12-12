@@ -257,6 +257,26 @@ const LS='receptar.v1';
 const S={recipes:{},shop:{items:[],updatedAt:0},cfg:{},have:{},srv:{},view:'home',cur:null,q:'',folder:'',done:{},scan:{mode:'photo',imgs:[],text:'',busy:false,msg:'',err:''},draft:null};
 try{const d=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(S,{recipes:d.recipes||{},shop:d.shop||S.shop,cfg:d.cfg||{},have:d.have||{}})}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({recipes:S.recipes,shop:S.shop,cfg:S.cfg,have:S.have}))}catch(e){}};
+
+/* ---------- anonymní statistiky (PostHog, EU) ---------- */
+// Sem vlož "Project API key" z PostHogu (začíná phc_). Prázdné = statistiky se neposílají.
+// Posílá se jen typ události, čísla (počet fotek, délka čtení…) a typ zařízení. Nikdy obsah receptů, fotky ani Gemini klíč.
+const PH_KEY='';
+const PH_HOST='https://eu.i.posthog.com';
+const PH_ID=(()=>{try{let v=localStorage.getItem('receptar.aid');if(!v){v=crypto.randomUUID?crypto.randomUUID():uid()+uid();localStorage.setItem('receptar.aid',v)}return v}catch(e){return uid()}})();
+const PH_SID=uid();
+function devInfo(){const u=navigator.userAgent||'',ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+  const os=ipad||/iPhone|iPod/.test(u)?'iOS':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'Mac OS X':/Linux/.test(u)?'Linux':'Jiné';
+  const dt=ipad||(/Android/.test(u)&&!/Mobile/.test(u))?'Tablet':/Mobi|iPhone|Android/.test(u)?'Mobile':'Desktop';
+  const br=/Edg/.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'Jiný';
+  let sa=false;try{sa=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){}
+  return{$os:os,$device_type:dt,$browser:br,$screen_width:screen.width,$screen_height:screen.height,installed:sa}}
+function track(event,props){try{if(!PH_KEY||window.claude||S.cfg.noStats||location.protocol!=='https:')return;
+  const body=JSON.stringify({api_key:PH_KEY,event,distinct_id:PH_ID,timestamp:new Date().toISOString(),properties:{...devInfo(),...props,visit:PH_SID,$current_url:location.origin+location.pathname,$lib:'receptar',$process_person_profile:false}});
+  const url=PH_HOST+'/i/v0/e/';
+  fetch(url,{method:'POST',body,keepalive:true,headers:{'Content-Type':'application/json'}}).catch(()=>{})}catch(e){}}
+const fail=(msg,code)=>Object.assign(new Error(msg),{code});
+const why=e=>e&&e.code||(/json|unexpected|syntax|token/i.test(e&&e.message||'')?'unreadable':'other');
 let DB=null,AI=null,AIimg=false,sync='local';
 const q={};
 function push(key,data){if(!DB)return;q[key]=(q[key]||Promise.resolve()).then(()=>DB.doc(key).set(JSON.parse(JSON.stringify(data)))).catch(()=>{})}
@@ -342,18 +362,18 @@ const MODELS={'gemini-3.5-flash':'Flash (výchozí)','gemini-3.8-flash':'Flash 3
 function genCfg(m,think,best){const c={responseMimeType:'application/json'};if(think){if(/^gemini-2\./.test(m))c.thinkingConfig={thinkingBudget:best?-1:0};else c.thinkingConfig={thinkingLevel:best?'high':'minimal'}}return c}
 const HAND='\n\nPOZOR: recept může být psaný rukou (i starým písmem nebo kurzívou). Čti velmi pečlivě písmeno po písmenu, nejasná slova a čísla rozlušti podle kontextu běžných českých receptů (suroviny, jednotky, teploty, časy). Zkratky jako "pol. l.", "kl.", "dkg", "hrn." rozepiš na jednotky.';
 async function gemini(imgs,text,best){
-  const key=(S.cfg.key||'').trim();if(!key)throw new Error('Chybí Gemini API klíč. Vlož ho v Nastavení.');
+  const key=(S.cfg.key||'').trim();if(!key)throw fail('Chybí Gemini API klíč. Vlož ho v Nastavení.','no_key');
   const parts=[{text:PROMPT+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:'')}],plain=[parts[0]];
   for(let b of imgs){if(!best)b=await shrink(b,1400,.78);const d={mime_type:'image/jpeg',data:await b64(b)};parts.push(best?{inline_data:d,media_resolution:{level:'MEDIA_RESOLUTION_ULTRA_HIGH'}}:{inline_data:d});plain.push({inline_data:d})}
-  const models=best?['gemini-3.8-flash','gemini-3.5-flash','gemini-3-flash-preview']:[...new Set([S.cfg.model||'gemini-3.5-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'])];let last='';
+  const models=best?['gemini-3.8-flash','gemini-3.5-flash','gemini-3-flash-preview']:[...new Set([S.cfg.model||'gemini-3.5-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'])];let last='',lim=null;
   for(const m of models){
     for(const think of [true,false]){
       let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:think?parts:plain}],generationConfig:genCfg(m,think,best)})})}
-      catch(e){throw new Error('Gemini není z této stránky dostupné. Funguje to v nainstalované verzi aplikace.')}
+      catch(e){throw fail(navigator.onLine===false?'Nejsi připojený k internetu. Recept přečtu, až budeš online.':'Gemini není z této stránky dostupné. Funguje to v nainstalované verzi aplikace.','offline')}
       if(r.status===404){last=m+' neexistuje';break}
-      if(r.status===429)throw new Error('Vyčerpán bezplatný limit Gemini, zkus to za chvíli.');
-      if(r.status===403)throw new Error('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.');
-      if(r.status===400){const t=await r.text();if(/api.?key/i.test(t))throw new Error('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.');last='400';if(think)continue;break}
+      if(r.status===429){let t='';try{t=await r.text()}catch(e){}const s=+((t.match(/"retryDelay"\s*:\s*"(\d+)/)||[])[1]||0);lim={day:(lim&&lim.day)||/PerDay/i.test(t),s:Math.max(lim?lim.s:0,s)};break} // limit je pro každý model zvlášť, zkusíme další
+      if(r.status===403)throw fail('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.','bad_key');
+      if(r.status===400){const t=await r.text();if(/api.?key/i.test(t))throw fail('Gemini odmítlo klíč. Zkontroluj ho v Nastavení.','bad_key');last='400';if(think)continue;break}
       if(!r.ok){last='HTTP '+r.status;break}
       let out='';
       if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
@@ -361,14 +381,15 @@ async function gemini(imgs,text,best){
           while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
             try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');progress(out)}catch(e){}}}}
       else{const t=await r.text();for(const line of t.split('\n'))if(line.startsWith('data:'))try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
-      if(!best&&S.cfg.model!==m){S.cfg.model=m;saveLocal()}
-      return parseJ(out)}}
-  throw new Error('Gemini neodpovědělo ('+last+').')}
+      if(!best&&!lim&&S.cfg.model!==m){S.cfg.model=m;saveLocal()}
+      gemini.model=m;gemini.limited=!!lim;return parseJ(out)}}
+  if(lim)throw fail(lim.day?'Dnešní bezplatný limit Gemini je vyčerpaný. Obnoví se kolem 9. hodiny ráno, pak to zkus znovu. Mezitím můžeš recept vložit jako text.':`Gemini má teď moc požadavků najednou (bezplatný limit). Zkus to ${lim.s>5&&lim.s<55?'za '+(Math.ceil(lim.s/5)*5)+' vteřin':'za minutu'}.`,lim.day?'limit_day':'limit');
+  throw fail('Gemini neodpovědělo ('+last+').','http')}
 async function claudeAI(imgs,text,best){
   const input=PROMPT+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:'\n\nRecept je na přiložených fotkách.');
   const opts={modelTier:best?'complex':'default',onText:({text})=>progress(text)};if(imgs.length)opts.images=imgs;
   try{return parseJ(await AI.json(input,opts))}
-  catch(e){if(e&&e.code==='rate_limited')throw new Error('Moc požadavků najednou, zkus to za minutu.');if(e&&e.code==='not_granted')throw new Error('Čtení receptů přes Claude nebylo povoleno.');throw new Error(e?.message||'Převod se nepovedl.')}}
+  catch(e){if(e&&e.code==='rate_limited')throw fail('Moc požadavků najednou, zkus to za minutu.','limit');if(e&&e.code==='not_granted')throw fail('Čtení receptů přes Claude nebylo povoleno.','denied');throw fail(e?.message||'Převod se nepovedl.',why(e))}}
 const engine=()=>S.cfg.engine==='gemini'&&S.cfg.key?'gemini':AI?'claude':S.cfg.key?'gemini':null;
 function heuristic(text){
   const L=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);const name=L.shift()||'Nový recept';const ing=[],st=[];let mode='i';
@@ -415,13 +436,13 @@ async function convert(){
   if(!imgs.length&&!text){sc.err=sc.mode==='photo'?'Nejdřív přidej fotku receptu.':'Nejdřív vlož text receptu.';return render()}
   const eng=engine();
   if(!eng&&!text){sc.err='Pro čtení fotek je potřeba AI. Vlož Gemini klíč v Nastavení, nebo použij záložku Text.';return render()}
-  sc.busy=true;sc.err='';sc.msg=eng?'Čtu recept…':'Zpracovávám text…';render();const t0=Date.now(),tick=setInterval(()=>{const e=document.getElementById('aitime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);
+  sc.busy=true;sc.err='';sc.msg=eng?'Čtu recept…':'Zpracovávám text…';render();const tp={mode:sc.mode,photos:imgs.length,engine:eng||'none',quality:best?'best':'fast'};track('scan_started',tp);const t0=Date.now(),tick=setInterval(()=>{const e=document.getElementById('aitime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);
   try{
-    let raw;if(!eng)raw=heuristic(text);else if(eng==='claude'){if(imgs.length&&!AIimg)throw new Error('Tady nejde číst fotky přes Claude. Nastav Gemini klíč.');raw=await claudeAI(imgs,text,best)}else raw=await gemini(imgs,text,best);
-    const r=normalize(raw);if(!r.ingredients.length&&!r.steps.length)throw new Error('Na fotce jsem nenašel recept. Zkus ostřejší fotku.');
+    let raw;if(!eng)raw=heuristic(text);else if(eng==='claude'){if(imgs.length&&!AIimg)throw fail('Tady nejde číst fotky přes Claude. Nastav Gemini klíč.','no_ai');raw=await claudeAI(imgs,text,best)}else raw=await gemini(imgs,text,best);
+    const r=normalize(raw);if(!r.ingredients.length&&!r.steps.length)throw fail('Na fotce jsem nenašel recept. Zkus ostřejší fotku.','no_recipe');
     r.id=uid();r.createdAt=Date.now();if(imgs.length)r.mode=best?'best':'fast';if(S.folder)r.folder=S.folder;if(imgs[0]){r.thumb=await dataURL(await shrink(imgs[0],360,.6));const o=[];for(const b of imgs)o.push(await shrink(b,1800,.82));await IDB.put(r.id,o);r.hasImg=o.length}
-    clearInterval(tick);saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};const others=r.others||[];delete r.others;saveRecipe(r);go('recipe',r.id);const dc=doubtCount(r);if(others.length)sheet(`<h2>Vidím víc receptů</h2><p class="mut">Kromě „${esc(r.name)}“ je na fotce ${others.length===1?'ještě recept':'ještě tyto recepty'}: <b>${others.map(esc).join(', ')}</b>. Uložil jsem jen „${esc(r.name)}“.</p><p>Doporučuji fotit každý recept zvlášť, aby se nic nepomíchalo. Pokud potřebuješ, zakryj druhý recept rukou nebo fotku ořízni.</p><div class="row"><button class="btn" data-act="redo">Nafotit znovu</button><button class="btn pri" data-act="cls">Rozumím</button></div>`);if(!others.length)toast(dc?`Hotovo. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Hotovo, vše se přečetlo bez nejasností.');
-  }catch(e){clearInterval(tick);sc.busy=false;const m=e&&e.message||String(e);sc.err=/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.':m;render()}}
+    clearInterval(tick);saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};const others=r.others||[];delete r.others;saveRecipe(r);go('recipe',r.id);const dc=doubtCount(r);track('scan_succeeded',{...tp,model:eng==='gemini'?gemini.model:null,fallback_after_limit:eng==='gemini'&&!!gemini.limited,seconds:Math.round((Date.now()-t0)/1000),ingredients:r.ingredients.length,steps:r.steps.length,doubts:dc,more_recipes:others.length});if(others.length)sheet(`<h2>Vidím víc receptů</h2><p class="mut">Kromě „${esc(r.name)}“ je na fotce ${others.length===1?'ještě recept':'ještě tyto recepty'}: <b>${others.map(esc).join(', ')}</b>. Uložil jsem jen „${esc(r.name)}“.</p><p>Doporučuji fotit každý recept zvlášť, aby se nic nepomíchalo. Pokud potřebuješ, zakryj druhý recept rukou nebo fotku ořízni.</p><div class="row"><button class="btn" data-act="redo">Nafotit znovu</button><button class="btn pri" data-act="cls">Rozumím</button></div>`);if(!others.length)toast(dc?`Hotovo. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Hotovo, vše se přečetlo bez nejasností.');
+  }catch(e){clearInterval(tick);sc.busy=false;track('scan_failed',{...tp,reason:why(e),seconds:Math.round((Date.now()-t0)/1000)});const m=e&&e.message||String(e);sc.err=/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.':m;render()}}
 
 /* ---------- timers & wake lock ---------- */
 let T=[];let actx=null,wl=null;try{T=JSON.parse(localStorage.getItem('receptar.timers')||'[]')}catch(e){T=[]}
@@ -436,7 +457,7 @@ function playSound(name,volume){try{const a=ctx(),t=a.currentTime+.02,v=(volume?
   else if(name==='alarm')for(let i=0;i<8;i++)tone(a,t+i*.14,i%2?880:1320,.12,v,'sawtooth');
   else for(let i=0;i<3;i++){tone(a,t+i*.45,880,1.2,v);tone(a,t+i*.45,1760,.5,v*.3)}}catch(e){}}
 function alarm(){playSound(S.cfg.sound||'bell');try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
-function startTimer(min,label){try{ctx()}catch(e){}T.push({id:uid(),label,end:Date.now()+min*60000,done:false,rang:0});saveT();drawTimers();toast('Minutka '+min+' min spuštěna')}
+function startTimer(min,label){try{ctx()}catch(e){}T.push({id:uid(),label,end:Date.now()+min*60000,done:false,rang:0});track('timer_started',{min});saveT();drawTimers();toast('Minutka '+min+' min spuštěna')}
 const VOICES={Sulafat:'Žena, teplý a klidný',Vindemiatrix:'Žena, jemný a vlídný',Algieba:'Muž, klidný a hladký',Achird:'Muž, přátelský'};
 const STYLE='Mluv česky, vlídně, klidně a přirozeně, o něco pomaleji, jako zkušená kuchařka, která radí kamarádce v kuchyni. Usměvavý, lidský tón, žádný robotický ani hlasatelský přednes.';
 let curSrc=null,speakId=0,speakKey=null;const ttsMem=new Map();
@@ -461,7 +482,7 @@ function phoneSay(text,id,k){return new Promise(ok=>{try{const u=new SpeechSynth
 async function speak(text,k){stopSpeak();const id=speakId;markPlaying(k);try{ctx()}catch(e){}
   if((S.cfg.voiceEng||'gemini')==='gemini'){try{const blob=await ttsFetch(text,S.cfg.voice||'Sulafat');if(id!==speakId)return;const a=ctx();const buf=await a.decodeAudioData(await blob.arrayBuffer());if(id!==speakId)return;
       const src=a.createBufferSource(),g=a.createGain();g.gain.value=Math.max(.05,(S.cfg.vol??80)/100);src.buffer=buf;src.connect(g);g.connect(a.destination);src.onended=()=>{if(id===speakId)markPlaying(null)};curSrc=src;src.start();return}
-    catch(e){if(id!==speakId)return;if(e.message==='limit'&&!speak.warned){speak.warned=1;toast('Limit hlasu Gemini je na chvíli vyčerpaný, čtu hlasem telefonu.')}if(e.message==='offline'&&!speak.off){speak.off=1;toast('Bez internetu čtu hlasem telefonu.')}}}
+    catch(e){if(id!==speakId)return;if(e.message==='limit'&&!speak.warned){speak.warned=1;track('voice_limit');toast('Limit hlasu Gemini je na chvíli vyčerpaný, čtu hlasem telefonu.')}if(e.message==='offline'&&!speak.off){speak.off=1;toast('Bez internetu čtu hlasem telefonu.')}}}
   if('speechSynthesis'in window)await phoneSay(text,id,k);else markPlaying(null)}
 const stepText=(s,i)=>`Krok ${i+1}. ${s.text}`;
 function prefetch(r,i){if((S.cfg.voiceEng||'gemini')!=='gemini'||!r.steps[i])return;ttsFetch(stepText(r.steps[i],i),S.cfg.voice||'Sulafat').catch(()=>{})}
@@ -569,6 +590,8 @@ function vSettings(){const eng=engine();return`<header class="top"><div class="w
   <p class="mut small">Hlasy Gemini jsou zdarma s tvým klíčem a přečtené kroky se ukládají, takže se příště přehrají hned. Když Gemini nejde, přečte to hlas telefonu.</p>`}</div>
   <div class="set"><h3>Ukládání</h3><p class="mut small">${sync==='cloud'?'Recepty se ukládají k tvému účtu Claude a jsou dostupné i na dalších zařízeních.':'Recepty se ukládají v tomhle telefonu.'} Celkem receptů: ${live().length}.</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="sample">Přidat ukázkový recept</button></div></div>
+  ${PH_KEY&&!window.claude?`<div class="set"><h3>Soukromí</h3>
+  <label class="f" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px"><span>Posílat anonymní statistiky<br><span class="mut small" style="font-weight:500">Jen počty skenů, chyby a typ telefonu, abychom appku mohli vylepšovat. Nikdy obsah receptů, fotky ani klíč.</span></span><input type="checkbox" id="stats" ${S.cfg.noStats?'':'checked'} style="width:28px;height:28px;accent-color:var(--acc);flex:none"></label></div>`:''}
   <div class="set"><h3>Na plochu iPhonu</h3><p class="mut small">V Safari klepni na Sdílet a pak „Přidat na plochu“. Receptář se pak otevírá jako normální aplikace.</p></div></div>${tabs()}`}
 
 const V={home:vHome,scan:vScan,recipe:vRecipe,check:vCheck,cook:vCook,edit:vEdit,shop:vShop,settings:vSettings};
@@ -583,6 +606,7 @@ function bindView(){
   const tr=$('#track');if(tr){tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);[...$('#bar').children].forEach((b,j)=>b.classList.toggle('on',j<=i));clearTimeout(tr._t);tr._t=setTimeout(()=>stepArrive(i),220)}}
   const ef=$('#ef');if(ef)ef.onsubmit=e=>{e.preventDefault();A.saveEdit()};
   const tt=$('#ttson');if(tt)tt.onchange=e=>{S.cfg.ttsOff=!e.target.checked;if(S.cfg.ttsOff)stopSpeak();saveLocal();const y=scrollY;render();scrollTo(0,y);toast(S.cfg.ttsOff?'Předčítání vypnuto':'Předčítání zapnuto')};
+  const so=$('#stats');if(so)so.onchange=e=>{if(!e.target.checked)track('stats_disabled');S.cfg.noStats=!e.target.checked;saveLocal();toast(S.cfg.noStats?'Statistiky se neposílají':'Děkujeme, statistiky pomáhají')};
   const sl=$('#sleep');if(sl)sl.onchange=e=>{S.cfg.allowSleep=e.target.checked;saveLocal();toast(e.target.checked?'Displej může při vaření zhasnout':'Displej při vaření nezhasne')};
   const vo=$('#vol');if(vo){vo.oninput=e=>{$('#volv').textContent=e.target.value+' %'};vo.onchange=e=>{S.cfg.vol=+e.target.value;saveLocal();playSound(S.cfg.sound||'bell')}}
   const af=$('#addf');if(af)af.onsubmit=e=>{e.preventDefault();const v=$('#newi').value.trim();if(!v)return;S.shop.items.unshift({id:uid(),name:v,qty:'',from:'',done:false});saveShop();render();$('#newi').focus()};
@@ -590,7 +614,7 @@ function bindView(){
 function readDraft(){const d=S.draft;if(!$('#ef'))return d;d.name=$('#e_name').value.trim();d.servings=parseInt($('#e_srv').value)||null;d.time=$('#e_time').value.trim()||null;d.notes=$('#e_notes').value.trim()||null;
   document.querySelectorAll('.er').forEach(r=>{const x=d.ingredients[r.dataset.i];r.querySelectorAll('[data-f]').forEach(f=>{let v=f.value.trim();if(f.dataset.f==='qty'){v=v===''?null:+v.replace(',','.');if(!isFinite(v))v=null}x[f.dataset.f]=v||(f.dataset.f==='qty'?v:v||null)})});
   document.querySelectorAll('.er2').forEach(r=>{const s=d.steps[r.dataset.s];s.text=r.querySelector('[data-f=text]').value.trim();s.min=parseInt(r.querySelector('[data-f=min]').value)||null});return d}
-function fromSample(){const r={...JSON.parse(JSON.stringify(SAMPLE)),id:uid(),createdAt:Date.now()};saveRecipe(r);go('recipe',r.id)}
+function fromSample(){track('sample_added');const r={...JSON.parse(JSON.stringify(SAMPLE)),id:uid(),createdAt:Date.now()};saveRecipe(r);go('recipe',r.id)}
 async function loadOrig(){const box=$('#origbox');if(!box)return;const r=S.recipes[S.cur];if(!r.hasImg){box.innerHTML='';return}box.innerHTML='<p class="mut small">Načítám fotku…</p>';const o=await IDB.get(r.id);
   box.innerHTML=o&&o.length?'<b class="small">Originál</b>':'<p class="mut small">Originální fotka je uložená jen v telefonu, kde byl recept vyfocen.</p>';if(o)for(const b of o){const im=new Image();im.src=URL.createObjectURL(b);im.alt='Fotka receptu';box.appendChild(im)}}
 const A={
@@ -599,7 +623,7 @@ const A={
   srv:v=>{const r=S.recipes[S.cur];const c=S.srv[r.id]||r.servings||1;S.srv[r.id]=Math.max(1,c+ +v);render()},
   timer:(v,b)=>startTimer(+v,b.dataset.l||'Minutka'),tstop:v=>{const i=T.findIndex(t=>t.id===v);if(i>-1)T.splice(i,1);saveT();drawTimers()},
   check:()=>go('check'),
-  cook:(v)=>{try{ctx()}catch(e){}const r=S.recipes[S.cur],n=doubtCount(r);if(n&&v!=='force')return sheet(`<h2>Ještě ${n} ${n===1?'nejasné místo':n<5?'nejasná místa':'nejasných míst'}</h2><p class="mut">V receptu zůstalo něco, co jsem nepřečetl jistě. Radši to zkontroluj teď než u plotny.</p><div class="row"><button class="btn" data-act="cook" data-v="force">Přesto vařit</button><button class="btn pri" data-act="dgo">Zkontrolovat</button></div>`);closeSheet();go('cook')},
+  cook:(v)=>{try{ctx()}catch(e){}const r=S.recipes[S.cur],n=doubtCount(r);if(n&&v!=='force')return sheet(`<h2>Ještě ${n} ${n===1?'nejasné místo':n<5?'nejasná místa':'nejasných míst'}</h2><p class="mut">V receptu zůstalo něco, co jsem nepřečetl jistě. Radši to zkontroluj teď než u plotny.</p><div class="row"><button class="btn" data-act="cook" data-v="force">Přesto vařit</button><button class="btn pri" data-act="dgo">Zkontrolovat</button></div>`);closeSheet();track('cook_started',{steps:r.steps.length});go('cook')},
   dgo:()=>{closeSheet();if(S.view!=='recipe')go('recipe');setTimeout(A.dnext,60)},
   dok:v=>{const r=S.recipes[S.cur];const t=v[0],i=+v.slice(1);if(t==='i')r.ingredients[i].doubt=null;else if(t==='s')r.steps[i].doubt=null;else r.doubts.splice(i,1);saveRecipe(r);const y=scrollY;render();scrollTo(0,y);if(!doubtCount(r))toast('Vše zkontrolováno')},
   dall:()=>{const r=S.recipes[S.cur];r.ingredients.forEach(x=>x.doubt=null);r.steps.forEach(x=>x.doubt=null);r.doubts=[];saveRecipe(r);render();toast('Označeno jako zkontrolované')},
@@ -611,7 +635,7 @@ const A={
   fsave:()=>{const r=S.recipes[S.cur];const v=S.fix,t=v[0],i=+v.slice(1);
     if(t==='i'){const x=r.ingredients[i];const q=$('#fx_q').value.trim().replace(',','.');x.qty=q===''?null:(isFinite(+q)?+q:x.qty);x.unit=$('#fx_u').value.trim()||null;x.name=$('#fx_n').value.trim()||x.name;x.doubt=null}
     else{const x=r.steps[i];x.text=$('#fx_t').value.trim()||x.text;x.min=parseInt($('#fx_m').value)||null;x.doubt=null}
-    saveRecipe(r);closeSheet();const y=scrollY;render();scrollTo(0,y);toast('Opraveno')},
+    saveRecipe(r);closeSheet();track('recipe_fixed',{part:t==='i'?'ingredient':'step'});const y=scrollY;render();scrollTo(0,y);toast('Opraveno')},
   orig:()=>{sheet(`<h2>Originální fotka</h2><p class="mut small">Roztáhni dvěma prsty pro přiblížení.</p><div class="orig" id="origbox"></div><button class="btn blk" data-act="cls">Zavřít</button>`);loadOrig()},
   qual:v=>{S.cfg.quality=v;saveLocal();render()},
   cmode:v=>{stopSpeak();lastStep=-1;S.cfg.cookMode=v;saveLocal();render()},
@@ -628,27 +652,27 @@ const A={
   fdel:()=>{const o=S.folder;for(const r of live())if(r.folder===o){r.folder=null;saveRecipe(r)}S.cfg.folders=(S.cfg.folders||[]).filter(x=>x!==o);saveLocal();S.folder='';closeSheet();render();toast('Složka smazána')},
   have:v=>{const id=S.cur,h=new Set(S.have[id]||[]);h.has(+v)?h.delete(+v):h.add(+v);S.have[id]=[...h];saveLocal();const y=scrollY;render();scrollTo(0,y)},
   resetHave:()=>{S.have[S.cur]=[];saveLocal();render()},
-  toshop:()=>{const r=S.recipes[S.cur],h=new Set(S.have[r.id]||[]),k=factor(r);let n=0;r.ingredients.forEach((x,i)=>{if(h.has(i))return;if(S.shop.items.some(s=>!s.done&&s.name.toLowerCase()===x.name.toLowerCase()&&s.from===r.name))return;S.shop.items.push({id:uid(),name:x.name,qty:qtyStr(x,k),from:r.name,done:false});n++});saveShop();toast(n?`Přidáno do nákupu: ${n}`:'Už je v nákupu');render()},
+  toshop:()=>{const r=S.recipes[S.cur],h=new Set(S.have[r.id]||[]),k=factor(r);let n=0;r.ingredients.forEach((x,i)=>{if(h.has(i))return;if(S.shop.items.some(s=>!s.done&&s.name.toLowerCase()===x.name.toLowerCase()&&s.from===r.name))return;S.shop.items.push({id:uid(),name:x.name,qty:qtyStr(x,k),from:r.name,done:false});n++});saveShop();track('shop_added',{items:n});toast(n?`Přidáno do nákupu: ${n}`:'Už je v nákupu');render()},
   nav:v=>{const t=$('#track');t.scrollBy({left:+v*t.clientWidth,behavior:'smooth'})},
   edit:()=>{S.draft=JSON.parse(JSON.stringify(S.recipes[S.cur]));go('edit')},
   addIng:()=>{readDraft().ingredients.push({name:'',qty:null,unit:null,cat:'spiz',note:null});render()},rmIng:v=>{readDraft().ingredients.splice(+v,1);render()},
   addStep:()=>{readDraft().steps.push({text:'',min:null});render()},rmStep:v=>{readDraft().steps.splice(+v,1);render()},
-  saveEdit:()=>{const d=readDraft();d.ingredients=d.ingredients.filter(i=>i.name);d.steps=d.steps.filter(s=>s.text);d.name=d.name||'Bez názvu';delete d.isNew;saveRecipe(d);S.draft=null;go('recipe',d.id);toast('Uloženo')},
+  saveEdit:()=>{const d=readDraft();d.ingredients=d.ingredients.filter(i=>i.name);d.steps=d.steps.filter(s=>s.text);d.name=d.name||'Bez názvu';track('recipe_edited',{new:!!d.isNew});delete d.isNew;saveRecipe(d);S.draft=null;go('recipe',d.id);toast('Uloženo')},
   del:()=>sheet(`<h2>Smazat recept?</h2><p class="mut">${esc(S.recipes[S.cur].name)} zmizí ze všech zařízení.</p><div class="row"><button class="btn" data-act="cls">Zrušit</button><button class="btn pri" data-act="delOk">Smazat</button></div>`),
-  cls:closeSheet,delOk:()=>{const r=S.recipes[S.cur];saveRecipe({id:r.id,deleted:true,createdAt:r.createdAt,name:r.name,ingredients:[],steps:[]});closeSheet();go('home');toast('Recept smazán')},
+  cls:closeSheet,delOk:()=>{const r=S.recipes[S.cur];track('recipe_deleted');saveRecipe({id:r.id,deleted:true,createdAt:r.createdAt,name:r.name,ingredients:[],steps:[]});closeSheet();go('home');toast('Recept smazán')},
   buy:v=>{const i=S.shop.items.find(x=>x.id===v);if(i){i.done=!i.done;saveShop();render()}},
   clearDone:()=>{S.shop.items=S.shop.items.filter(i=>!i.done);saveShop();render()},
   redo:()=>{const r=S.recipes[S.cur];saveRecipe({id:r.id,deleted:true,createdAt:r.createdAt,name:r.name,ingredients:[],steps:[]});closeSheet();S.scan.err='';go('scan')},
   reread:async()=>{const r=S.recipes[S.cur];if(S.rereading)return;const eng=engine();if(!eng)return toast('Nejdřív nastav AI v Nastavení.');
     const o=await IDB.get(r.id);if(!o||!o.length)return toast('Originální fotka je jen v telefonu, kde byl recept vyfocen.');
     S.rereading=true;sheet(`<h2>Čtu znovu přesněji</h2><div class="busy"><div class="spin"></div><div><b>Důkladné čtení</b><div class="mut small" id="aiprog">Posílám fotky…</div><div class="mut small" id="aitime"></div></div></div><p class="mut small">Trvá to obvykle 20 až 40 vteřin. Nezavírej appku.</p>`);
-    const t0=Date.now(),tick=setInterval(()=>{const e=document.getElementById('aitime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);
-    try{let raw;if(eng==='claude'){if(!AIimg)throw new Error('Tady nejde číst fotky přes Claude. Nastav Gemini klíč.');raw=await claudeAI(o,'',true)}else raw=await gemini(o,'',true);
-      const n=normalize(raw);if(!n.ingredients.length&&!n.steps.length)throw new Error('Ani přesné čtení nenašlo recept.');delete n.others;
+    const t0=Date.now(),tick=setInterval(()=>{const e=document.getElementById('aitime');if(e)e.textContent=Math.round((Date.now()-t0)/1000)+' s'},1000);const tp={photos:o.length,engine:eng};track('reread_started',tp);
+    try{let raw;if(eng==='claude'){if(!AIimg)throw fail('Tady nejde číst fotky přes Claude. Nastav Gemini klíč.','no_ai');raw=await claudeAI(o,'',true)}else raw=await gemini(o,'',true);
+      const n=normalize(raw);if(!n.ingredients.length&&!n.steps.length)throw fail('Ani přesné čtení nenašlo recept.','no_recipe');delete n.others;
       const keep={id:r.id,createdAt:r.createdAt,folder:r.folder||null,thumb:r.thumb,hasImg:r.hasImg,source:r.source||null};
       const nr={...n,...keep,mode:'best'};S.have[r.id]=[];S.srv[r.id]=undefined;saveRecipe(nr);clearInterval(tick);S.rereading=false;closeSheet();render();scrollTo(0,0);
-      const dc=doubtCount(nr);toast(dc?`Přečteno přesněji. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Přečteno přesněji, bez nejasností.')}
-    catch(e){clearInterval(tick);S.rereading=false;const m=e&&e.message||String(e);sheet(`<h2>Nepovedlo se</h2><p class="mut">${esc(/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu.':m)}</p><p class="small">Původní recept zůstal beze změny.</p><button class="btn blk" data-act="cls">Zavřít</button>`)}},
+      const dc=doubtCount(nr);track('reread_succeeded',{...tp,model:eng==='gemini'?gemini.model:null,seconds:Math.round((Date.now()-t0)/1000),doubts:dc,doubts_before:doubtCount(r)});toast(dc?`Přečteno přesněji. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Přečteno přesněji, bez nejasností.')}
+    catch(e){clearInterval(tick);S.rereading=false;track('reread_failed',{...tp,reason:why(e),seconds:Math.round((Date.now()-t0)/1000)});const m=e&&e.message||String(e);sheet(`<h2>Nepovedlo se</h2><p class="mut">${esc(/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu.':m)}</p><p class="small">Původní recept zůstal beze změny.</p><button class="btn blk" data-act="cls">Zavřít</button>`)}},
   snd:v=>{S.cfg.sound=v;saveLocal();playSound(v);const y=scrollY;render();scrollTo(0,y)},
   say:v=>{const r=S.recipes[S.cur];if(speakKey===v){stopSpeak();return}if(v.startsWith('demo:')){const n=v.slice(5);const old=S.cfg.voice;S.cfg.voice=n;speak('Ahoj, já jsem tvůj kuchyňský pomocník. Troubu předehřej na sto osmdesát stupňů a mezitím si připrav mísu.',v).finally(()=>{});S.cfg.voice=old;return}const i=+v.slice(1);if(r&&r.steps[i]){speak(stepText(r.steps[i],i),v);prefetch(r,i+1)}},
   autoread:()=>{S.cfg.autoRead=S.cfg.autoRead===false;saveLocal();if(S.cfg.autoRead===false)stopSpeak();toast(S.cfg.autoRead===false?'Předčítání kroků vypnuto':'Kroky se budou číst nahlas');const t=$('#track'),x=t?t.scrollLeft:0;render();const n=$('#track');if(n)n.scrollLeft=x},
@@ -657,12 +681,12 @@ const A={
   clearAll:()=>sheet(`<h2>Smazat celý seznam?</h2><p class="mut">Zmizí všech ${S.shop.items.length} položek, koupené i nekoupené.</p><div class="row"><button class="btn" data-act="cls">Zrušit</button><button class="btn pri" data-act="clearAllOk">Smazat vše</button></div>`),
   clearAllOk:()=>{S.shopUndo=S.shop.items;S.shop.items=[];saveShop();closeSheet();render();toast('Seznam smazán')},
   copyShop:async()=>{const t=S.shop.items.filter(i=>!i.done).map(i=>'• '+i.name+(i.qty?' – '+i.qty:'')).join('\n');try{await navigator.clipboard.writeText(t);toast('Seznam zkopírován')}catch(e){sheet(`<h2>Nákupní seznam</h2><textarea class="in" readonly style="margin:12px 0">${esc(t)}</textarea><button class="btn blk" data-act="cls">Zavřít</button>`)}},
-  saveCfg:()=>{S.cfg.key=$('#key').value.trim();S.cfg.model=$('#model').value;const e=$('#eng');if(e)S.cfg.engine=e.value;saveLocal();toast('Nastavení uloženo');render()}
+  saveCfg:()=>{const had=!!S.cfg.key;S.cfg.key=$('#key').value.trim();if(!had&&S.cfg.key)track('gemini_key_added');S.cfg.model=$('#model').value;const e=$('#eng');if(e)S.cfg.engine=e.value;saveLocal();toast('Nastavení uloženo');render()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v,b,e)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-sub]');if(!f)return;e.preventDefault();A[f.dataset.sub]?.()});
 document.addEventListener('keydown',e=>{if(S.view!=='cook')return;if(e.key==='ArrowRight')A.nav(1);if(e.key==='ArrowLeft')A.nav(-1)});
-render();initCloud();
+render();initCloud();track('app_opened',{recipes:live().length,engine:S.cfg.key?'gemini':'none'});
 if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
