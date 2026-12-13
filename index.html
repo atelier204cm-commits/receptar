@@ -236,6 +236,78 @@ a{color:var(--acc);font-weight:700}
 .say svg{width:18px;height:18px}.say.playing{background:var(--acc);color:#fff}
 .cst .say{margin-top:10px;margin-right:6px}
 .chip.wchip{background:var(--but);color:var(--but-ink)}
+/* favourites, tags, recent */
+.rc .th{position:relative}
+.rc .fav{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border-radius:50%;background:var(--bg);color:var(--acc);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.rc .fav svg{width:14px;height:14px}
+.rc .hit{margin-top:4px;font-size:13px;font-weight:600;color:var(--acc)}
+.chip.tg{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}
+.chip.tg.on{background:var(--ink);box-shadow:none;color:var(--bg)}
+.tags{display:flex;gap:6px;overflow-x:auto;margin:-4px -18px 16px;padding:2px 18px;scrollbar-width:none}.tags::-webkit-scrollbar{display:none}
+.tags .chip{flex:none;min-height:34px;font-size:14px}
+.recent{display:flex;gap:12px;overflow-x:auto;margin:0 -18px 8px;padding:2px 18px 6px;scrollbar-width:none}.recent::-webkit-scrollbar{display:none}
+.recent button{flex:none;width:124px;text-align:left}
+.recent .ph{height:92px;border-radius:18px;background:linear-gradient(140deg,var(--acc-soft),color-mix(in srgb,var(--but) 28%,var(--acc-soft))) center/cover;display:grid;place-items:center;font-weight:800;font-size:28px;color:var(--acc)}
+.recent b{font-size:14px;line-height:1.25;margin-top:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.recent small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:2px}
+.hbook{right:max(60px,calc(50vw - 262px))}
+.lnk{color:var(--acc);font-weight:700;padding:4px 2px;font-size:14px}
+.stepper .sv{width:auto;min-width:84px;font-size:15px;font-weight:800;padding:0 4px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.presets .fchip{min-width:56px;justify-content:center}
+/* story */
+.story{position:relative;background:var(--card);border-radius:20px;padding:20px 18px 16px;margin-top:16px}
+.story::before{content:"“";position:absolute;top:2px;left:14px;font-size:58px;line-height:1;color:var(--acc);font-weight:800;font-family:Georgia,serif}
+.story p{margin:18px 0 0;white-space:pre-wrap;line-height:1.55}
+.story .by{margin-top:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.story .ib{position:absolute;top:2px;right:2px;width:40px;height:40px;color:var(--mut)}
+.row3>.btn{flex:1 1 0;padding:0 10px}@media(max-width:400px){.row3 .btn svg{display:none}}.story .ib svg{width:18px;height:18px}
+/* original next to transcription */
+.opane{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:12;margin:14px 0 4px;border-radius:18px;background:var(--card2);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line)}
+.opane .obar{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;background:var(--card)}
+.opane .obar span{flex:1;font-size:13px;font-weight:800;color:var(--mut)}
+.opane .obar button{width:40px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px}
+.opane .obar button svg{width:18px;height:18px}.opane .obar button:active{background:var(--card2)}
+.opane .pgs{height:min(38vh,340px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.opane .pgs img{display:block;width:calc(100% * var(--z,1));max-width:none;margin-bottom:6px}
+/* batch scan */
+.thumbs .pn{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px}
+.prog.acc i{background:var(--acc)}
+/* family cookbook */
+.book{padding:6px 0 40px}
+.page{--ink:#1a1512;--mut:#786d64;--line:#e6e0d9;--card:#f6f2ed;color-scheme:light;background:#fff;color:var(--ink);max-width:640px;margin:0 auto 18px;padding:34px 30px;border-radius:8px;box-shadow:0 2px 16px rgba(0,0,0,.14)}
+.bk-cover{min-height:min(110vw,820px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.bk-cover .rule{width:64px;height:6px;border-radius:3px;background:var(--acc);margin-bottom:26px}
+.bk-cover h1{font-size:clamp(34px,9vw,48px)}
+.bk-cover .sub{margin-top:12px;font-size:18px;color:var(--mut);font-weight:600}
+.bk-cover .yr{margin-top:46px;font-weight:800;color:var(--acc);letter-spacing:.08em}
+.bk-cover svg{width:120px;margin-top:34px}
+.bk-toc h2{font-size:26px;margin-bottom:16px}
+.bk-toc ol{margin:0;padding-left:26px;columns:2 220px;column-gap:28px}.bk-toc li{padding:4px 0;break-inside:avoid;font-weight:600}
+.bk-toc li small{color:var(--mut);font-weight:500}
+.bk-r .kick{font-size:12px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.bk-r h2{font-size:28px}
+.bk-r .meta{margin-top:6px;color:var(--mut);font-weight:600;font-size:14px}
+.bk-story{margin:18px 0 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);font-style:italic;white-space:pre-wrap;line-height:1.55}
+.bk-story footer{font-style:normal;font-weight:700;font-size:14px;color:var(--mut);margin-top:6px}
+.bk-cols{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:28px;margin-top:22px}
+.bk-cols h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin-bottom:8px}
+.bk-ing{list-style:none;padding:0;margin:0;font-size:14px}.bk-ing li{padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}.bk-ing i{color:var(--mut)}
+.bk-st{margin:0;padding-left:20px;font-size:15px;line-height:1.5}.bk-st li{margin-bottom:8px;break-inside:avoid}
+.bk-note{margin-top:18px;font-size:14px;background:var(--card);padding:10px 14px;border-radius:10px;white-space:pre-wrap}
+.bk-img{display:grid;gap:10px;margin-top:20px}.bk-img img{max-width:100%;max-height:150mm;border-radius:6px;justify-self:center}
+@media(max-width:520px){.page{padding:26px 20px}.bk-cols{grid-template-columns:1fr;gap:18px}}
+@media print{
+  @page{size:A4;margin:16mm 15mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{padding:0!important;background:#fff!important}
+  .noprint,.top,.tabs,#timers,#sheet,#toast{display:none!important}
+  .book{padding:0}
+  .page{box-shadow:none;border-radius:0;margin:0;padding:0;max-width:none;break-after:page}
+  .page:last-child{break-after:auto}
+  .bk-cover{min-height:240mm}
+  .bk-cols{grid-template-columns:minmax(0,34%) minmax(0,1fr)}
+  .bk-r h2,.bk-cols h3{break-after:avoid}
+}
 </style>
 </head>
 <body>
@@ -268,7 +340,13 @@ play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
 stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
 spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 mute:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor"/>'
+spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="currentColor"/>',
+heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+heartf:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+tag:'<path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-7.1 7.1a1.5 1.5 0 0 1-2.1 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.3" cy="8.3" r="1.6" fill="currentColor"/>',
+print:'<path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+quote:'<path d="M5 18c2.5-1 4-3 4-6V7H4v5h3M15 18c2.5-1 4-3 4-6V7h-5v5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+pages:'<path d="M8 3.5h8.5L20 7v11.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 6.5H5a1.5 1.5 0 0 0-1.5 1.5v12A2.5 2.5 0 0 0 6 22.5h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 10.5h7M9.5 14h7M9.5 17.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
 };
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const CATS=[['lednice','Lednice','#4aa3df'],['zelenina','Ovoce a zelenina','#37b26c'],['spiz','Spíž','#e0a526'],['koreni','Koření a dochucení','#ff5a36']];
@@ -276,9 +354,9 @@ const CATN=Object.fromEntries(CATS.map(c=>[c[0],c]));
 
 /* ---------- state & storage ---------- */
 const LS='receptar.v1';
-const S={recipes:{},shop:{items:[],updatedAt:0},cfg:{},have:{},srv:{},view:'home',cur:null,q:'',folder:'',done:{},scan:{mode:'photo',imgs:[],text:'',busy:false,msg:'',err:''},draft:null};
-try{const d=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(S,{recipes:d.recipes||{},shop:d.shop||S.shop,cfg:d.cfg||{},have:d.have||{}})}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({recipes:S.recipes,shop:S.shop,cfg:S.cfg,have:S.have}))}catch(e){}};
+const S={recipes:{},shop:{items:[],updatedAt:0},cfg:{},have:{},srv:{},view:'home',cur:null,q:'',folder:'',fav:false,tag:'',split:false,zoom:1,done:{},batch:null,book:null,scan:{mode:'photo',imgs:[],text:'',busy:false,msg:'',err:''},draft:null};
+try{const d=JSON.parse(localStorage.getItem(LS)||'{}');Object.assign(S,{recipes:d.recipes||{},shop:d.shop||S.shop,cfg:d.cfg||{},have:d.have||{},srv:d.srv||{}})}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({recipes:S.recipes,shop:S.shop,cfg:S.cfg,have:S.have,srv:S.srv}))}catch(e){}};
 let DB=null,AI=null,AIimg=false,sync='local';
 const q={};
 function push(key,data){if(!DB)return;q[key]=(q[key]||Promise.resolve()).then(()=>DB.doc(key).set(JSON.parse(JSON.stringify(data)))).catch(()=>{})}
@@ -287,6 +365,16 @@ function saveShop(){S.shop.updatedAt=Date.now();saveLocal();push('shop',{kind:'s
 const folders=()=>[...new Set([...(S.cfg.folders||[]),...Object.values(S.recipes).filter(r=>!r.deleted&&r.folder).map(r=>r.folder)])].sort((a,b)=>a.localeCompare(b,'cs'));
 const pl=(n,a,b,c)=>n+' '+(n===1?a:n>1&&n<5?b:c);
 const live=()=>Object.values(S.recipes).filter(r=>!r.deleted).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const TAGS=['Polévka','Hlavní jídlo','Příloha','Salát','Dezert','Pečení','Snídaně','Rychlovka','Vegetariánské','Vánoce'];
+const allTags=()=>[...new Set(live().flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b,'cs'));
+const cleanTag=t=>String(t||'').replace(/^#/,'').trim().slice(0,30);
+/* search: every word must appear in the name, tags, folder, story or an ingredient; returns matched ingredients as a hint */
+function match(r,q){const ws=norm(q).split(/\s+/).filter(Boolean);const ing=r.ingredients.map(i=>norm(i.name));const meta=norm([r.name,(r.tags||[]).join(' '),r.folder,r.author,r.story,r.notes,r.source].join(' '));const hit=new Set();
+  for(const w of ws){if(meta.includes(w))continue;const k=ing.findIndex(n=>n.includes(w));if(k<0)return false;hit.add(r.ingredients[k].name)}return[...hit]}
+function ago(t){const d=Math.floor((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'dnes':d===1?'včera':d<7?'před '+d+' dny':d<14?'před týdnem':d<60?'před '+Math.round(d/7)+' týdny':d<365?'před '+Math.round(d/30)+' měsíci':'před více než rokem'}
+function markCooked(r){if(!r||Date.now()-(r.cookedAt||0)<3*3600e3)return;r.cookedAt=Date.now();r.cooked=(r.cooked||0)+1;saveRecipe(r)}
+const OU={};async function origURLs(id){if(OU[id])return OU[id];const o=await IDB.get(id);return OU[id]=(o||[]).map(b=>URL.createObjectURL(b))}
 
 async function initCloud(){
   if(!window.claude||!claude.use)return;
@@ -313,6 +401,8 @@ function fq(v,metric){if(v==null||v===''||isNaN(v))return'';let r;
   else{r=v>=10?Math.round(v):Math.round(v*4)/4;if(r===0)r=0.25}
   const i=Math.floor(r),f=Math.round((r-i)*100)/100;if(!metric&&FR[f])return(i?i:'')+FR[f];return String(r).replace('.',',')}
 function factor(r){const base=r.servings||1;return (S.srv[r.id]||base)/base}
+const MULT=[.5,1,1.5,2,3,4,5,6,8,10];
+const srvLabel=(r,v)=>r.servings?pl(v,'porce','porce','porcí'):fq(v,false)+'× množství';
 function qtyStr(it,k){let v=it.qty==null?null:it.qty*k,u=it.unit||'';
   if(v!=null&&/^kg$/i.test(u)&&v<1){v*=1000;u='g'}else if(v!=null&&/^l$/i.test(u)&&v<1){v*=1000;u='ml'}else if(v!=null&&/^g$/i.test(u)&&v>=1000&&k!==1){v/=1000;u='kg'}
   return [fq(v,METRIC.test(u)),u].filter(Boolean).join(' ')}
@@ -323,16 +413,18 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 const usedIn=(r,step)=>{const t=step.text.toLowerCase();return r.ingredients.filter(i=>{const w=(i.name||'').toLowerCase().split(/[\s,]+/).filter(x=>x.length>2);return w.some(x=>t.includes(x.slice(0,Math.max(4,x.length-2))))})};
 const SAMPLE={name:'Mramorová bábovka od babičky',servings:12,time:'1 h 15 min',source:'Ukázkový recept',
  ingredients:[['máslo',200,'g','lednice'],['vejce',4,'ks','lednice'],['mléko',125,'ml','lednice'],['polohrubá mouka',300,'g','spiz'],['moučkový cukr',200,'g','spiz'],['kakao',2,'lžíce','spiz'],['prášek do pečiva',1,'balení','koreni'],['vanilkový cukr',1,'balení','koreni'],['citron (kůra)',1,'ks','zelenina'],['špetka soli',null,null,'koreni']].map(([name,qty,unit,cat])=>({name,qty,unit,cat,note:null})),
- steps:[['Troubu předehřej na 170 °C a formu na bábovku vymaž máslem a vysyp hrubou moukou.',null],['Změklé máslo utři s cukrem a vanilkovým cukrem do pěny.',5],['Postupně zašlehej žloutky, kůru z citronu a špetku soli.',null],['Mouku smíchej s práškem do pečiva a střídavě s mlékem vmíchej do těsta.',null],['Z bílků ušlehej tuhý sníh a opatrně ho vmíchej.',null],['Třetinu těsta smíchej s kakaem. Do formy střídej světlé a tmavé těsto a vidličkou udělej mramor.',null],['Peč 50 minut dozlatova, propečení ověř špejlí.',50],['Nech 10 minut vychladnout ve formě, vyklop a pocukruj.',10]].map(([text,min])=>({text,min})),notes:'Ukázkový recept, aby bylo vidět, jak aplikace funguje. Klidně ho smaž.'};
+ steps:[['Troubu předehřej na 170 °C a formu na bábovku vymaž máslem a vysyp hrubou moukou.',null],['Změklé máslo utři s cukrem a vanilkovým cukrem do pěny.',5],['Postupně zašlehej žloutky, kůru z citronu a špetku soli.',null],['Mouku smíchej s práškem do pečiva a střídavě s mlékem vmíchej do těsta.',null],['Z bílků ušlehej tuhý sníh a opatrně ho vmíchej.',null],['Třetinu těsta smíchej s kakaem. Do formy střídej světlé a tmavé těsto a vidličkou udělej mramor.',null],['Peč 50 minut dozlatova, propečení ověř špejlí.',50],['Nech 10 minut vychladnout ve formě, vyklop a pocukruj.',10]].map(([text,min])=>({text,min})),notes:'Ukázkový recept, aby bylo vidět, jak aplikace funguje. Klidně ho smaž.',tags:['Pečení','Dezert']};
 
 /* ---------- AI ---------- */
 const PROMPT=`Jsi asistent, který přepisuje recepty. Dostaneš fotografii (nebo několik stránek) tištěného či ručně psaného receptu, případně jeho text. Přepiš ho věrně a vrať POUZE platný JSON bez dalšího textu v tomto tvaru:
-{"name":string,"servings":number|null,"time":string|null,"ingredients":[{"name":string,"qty":number|null,"unit":string|null,"cat":"lednice"|"zelenina"|"spiz"|"koreni","note":string|null,"doubt":string|null}],"steps":[{"text":string,"min":number|null,"doubt":string|null}],"notes":string|null,"doubts":[string],"otherRecipes":[string]}
+{"name":string,"servings":number|null,"time":string|null,"author":string|null,"year":string|null,"tags":[string],"ingredients":[{"name":string,"qty":number|null,"unit":string|null,"cat":"lednice"|"zelenina"|"spiz"|"koreni","note":string|null,"doubt":string|null}],"steps":[{"text":string,"min":number|null,"doubt":string|null}],"notes":string|null,"doubts":[string],"otherRecipes":[string]}
 Pravidla:
 - Vše česky; recept v jiném jazyce přelož.
 - Název: hlavní titulek, podtitulek připoj za čárku (např. "Květákové placičky s čočkou, sýrem a omáčkou z kurkumy").
 - servings: počet porcí/osob ("Pro 2 osoby", "2 porce", "Počet porcí: 10"). Hmotnost porce, číslo stránky ani prázdné kolonky na poznámky nepřepisuj.
 - time: celkový čas, jak je uveden (např. "7 h (low)", "45 min"), jinak null.
+- author a year: jen když jsou u receptu výslovně napsané (podpis, "od tety Jarky", "babiččin", datum nebo rok), jinak null. Nic nedomýšlej.
+- tags: 1 až 3 štítky, které k jídlu sedí, vyber jen z: Polévka, Hlavní jídlo, Příloha, Salát, Dezert, Pečení, Snídaně, Rychlovka, Vegetariánské, Vánoce.
 - Suroviny: ignoruj nadpisy typu "Koupit", "Ingredience" a jakékoli katalogové či skladové kódy a čísla položek před názvem (např. "428967 Květák 1 kg" → name "květák", qty 1, unit "kg"). Název piš malými písmeny v 1. pádu, přívlastky ponech ("tvrdý sýr v celku", "masitá hovězí žebra"). Alternativy dej do note ("nebo šunkový salám").
 - Zlomky a rozsahy převeď na číslo (½ → 0.5, 2–3 → 3). Bez množství ("dle chuti", "hrst", "trochu"): qty null, případně unit "hrst", a "dle chuti" do note. "sůl a pepř" rozděl na dvě suroviny.
 - Jednotky zkracuj: g, kg, ml, l, dl, lžíce (i "pol. lžíce", "polévková lžíce"), lžička (i "kávová lžička"), ks (u kusových věcí jako vejce, papriky, cibule), hrnek, špetka, balení, stroužek, plátek, svazek, hrst.
@@ -343,6 +435,9 @@ Pravidla:
 - Nečitelná místa doplň podle kontextu, ale nic nevymýšlej navíc.
 - VÍCE RECEPTŮ: pokud fotky obsahují víc různých receptů (např. dvě stránky kuchařky se dvěma jídly, kartička se dvěma recepty), přepiš jen ten první nebo nejúplnější a do "otherRecipes" vypiš názvy ostatních. Více stránek JEDNOHO receptu je v pořádku, pak "otherRecipes": [].
 - NEJISTOTY (velmi důležité): u každé suroviny a kroku vyplň "doubt", pokud si nejsi jistý: nečitelné nebo odhadnuté slovo, nejasné číslo nebo jednotka, množství, které neodpovídá běžnému receptu, přeškrtnutý či opravovaný text, useknutý okraj. Napiš krátce česky co přesně je nejisté a co jsi na fotce viděl, např. "Číslo může být 150 nebo 750 g" nebo "Slovo nečitelné, odhad: majoránka". Jinak null. Do "doubts" dej obecné problémy celého receptu (chybí část postupu, chybí počet porcí u receptu, kde na něm záleží, rozmazaná část stránky, text pokračuje na další stránce). Buď poctivý a raději upozorni víckrát než méně; chyba objevená až při vaření je horší. Když na fotce není recept, vrať {"error":"popis problému"}.`;
+const PROMPT_BATCH=PROMPT.replace('Dostaneš fotografii (nebo několik stránek) tištěného či ručně psaného receptu, případně jeho text. Přepiš ho věrně a vrať POUZE platný JSON bez dalšího textu v tomto tvaru:','Dostaneš po sobě jdoucí stránky receptového sešitu nebo kuchařky, každá je označená „Stránka N“. Najdi na nich VŠECHNY recepty a každý přepiš věrně zvlášť. Vrať POUZE platný JSON bez dalšího textu ve tvaru {"recipes":[…]}, kde každý recept vypadá takto (navíc s "pages":[number] a "cut":boolean):')
+  .replace(/- VÍCE RECEPTŮ:[^\n]*/,'- STRÁNKY: do "pages" dej čísla stránek, na kterých recept je. "cut": true, když recept na poslední stránce nekončí a zjevně pokračuje dál, jinak false. Když recept na první stránce začíná uprostřed a jeho začátek chybí, přepiš ho taky a do "doubts" napiš, že začátek chybí. Recepty seřaď podle stránek. Stránky bez receptu (obsah, obrázky, prázdné) přeskoč. "otherRecipes" vynech.')
+  .replace('Když na fotce není recept, vrať {"error":"popis problému"}.','Když na stránkách není žádný recept, vrať {"recipes":[]}.');
 function topObjs(t){const out=[];let d=0,st=-1,inS=false,esc2=false;for(let i=0;i<t.length;i++){const c=t[i];if(inS){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inS=false;continue}
   if(c==='"')inS=true;else if(c==='{'){if(d===0)st=i;d++}else if(c==='}'&&d>0){d--;if(d===0&&st>=0){out.push(t.slice(st,i+1));st=-1}}}return{out,rest:st>=0?t.slice(st):''}}
 function repair(t){let inS=false,e=false;const stack=[];for(const c of t){if(inS){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')inS=false;continue}if(c==='"')inS=true;else if(c==='{'||c==='[')stack.push(c);else if(c==='}'||c===']')stack.pop()}
@@ -363,10 +458,10 @@ function progress(t){const e=document.getElementById('aiprog');if(!e)return;cons
 const MODELS={'gemini-3.5-flash':'Flash (výchozí)','gemini-3.8-flash':'Flash 3.8 (nejnovější)','gemini-3.1-flash-lite':'Flash-Lite (nejrychlejší)','gemini-3-flash-preview':'Flash 3 preview','gemini-2.5-flash':'Flash 2.5 (starší)'};
 function genCfg(m,think,best){const c={responseMimeType:'application/json'};if(think){if(/^gemini-2\./.test(m))c.thinkingConfig={thinkingBudget:best?-1:0};else c.thinkingConfig={thinkingLevel:best?'high':'minimal'}}return c}
 const HAND='\n\nPOZOR: recept může být psaný rukou (i starým písmem nebo kurzívou). Čti velmi pečlivě písmeno po písmenu, nejasná slova a čísla rozlušti podle kontextu běžných českých receptů (suroviny, jednotky, teploty, časy). Zkratky jako "pol. l.", "kl.", "dkg", "hrn." rozepiš na jednotky.';
-async function gemini(imgs,text,best){
+async function gemini(imgs,text,best,o={}){
   const key=(S.cfg.key||'').trim();if(!key)throw new Error('Chybí Gemini API klíč. Vlož ho v Nastavení.');
-  const parts=[{text:PROMPT+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:'')}],plain=[parts[0]];
-  for(let b of imgs){if(!best)b=await shrink(b,1400,.78);const d={mime_type:'image/jpeg',data:await b64(b)};parts.push(best?{inline_data:d,media_resolution:{level:'MEDIA_RESOLUTION_ULTRA_HIGH'}}:{inline_data:d});plain.push({inline_data:d})}
+  const parts=[{text:(o.prompt||PROMPT)+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:'')}],plain=[parts[0]];let pg=0;
+  for(let b of imgs){if(!best)b=await shrink(b,1400,.78);const d={mime_type:'image/jpeg',data:await b64(b)};if(o.prompt){const l={text:'Stránka '+(++pg)+':'};parts.push(l);plain.push(l)}parts.push(best?{inline_data:d,media_resolution:{level:'MEDIA_RESOLUTION_ULTRA_HIGH'}}:{inline_data:d});plain.push({inline_data:d})}
   const models=best?['gemini-3.8-flash','gemini-3.5-flash','gemini-3-flash-preview']:[...new Set([S.cfg.model||'gemini-3.5-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'])];let last='';
   for(const m of models){
     for(const think of [true,false]){
@@ -381,15 +476,15 @@ async function gemini(imgs,text,best){
       if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
         for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
           while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
-            try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');progress(out)}catch(e){}}}}
+            try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');(o.prog||progress)(out)}catch(e){}}}}
       else{const t=await r.text();for(const line of t.split('\n'))if(line.startsWith('data:'))try{const j=JSON.parse(line.slice(5));out+=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')}catch(e){}}
       if(!best&&S.cfg.model!==m){S.cfg.model=m;saveLocal()}
-      return parseJ(out)}}
+      return o.raw?out:parseJ(out)}}
   throw new Error('Gemini neodpovědělo ('+last+').')}
-async function claudeAI(imgs,text,best){
-  const input=PROMPT+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:'\n\nRecept je na přiložených fotkách.');
-  const opts={modelTier:best?'complex':'default',onText:({text})=>progress(text)};if(imgs.length)opts.images=imgs;
-  try{return parseJ(await AI.json(input,opts))}
+async function claudeAI(imgs,text,best,o={}){
+  const input=(o.prompt||PROMPT)+(best?HAND:'')+(text?'\n\nText receptu:\n'+text:o.prompt?'\n\nStránky jsou na přiložených fotkách v pořadí 1 až '+imgs.length+'.':'\n\nRecept je na přiložených fotkách.');
+  const opts={modelTier:best?'complex':'default',onText:({text})=>(o.prog||progress)(text)};if(imgs.length)opts.images=imgs;
+  try{const v=await AI.json(input,opts);return o.raw?v:parseJ(v)}
   catch(e){if(e&&e.code==='rate_limited')throw new Error('Moc požadavků najednou, zkus to za minutu.');if(e&&e.code==='not_granted')throw new Error('Čtení receptů přes Claude nebylo povoleno.');throw new Error(e?.message||'Převod se nepovedl.')}}
 const engine=()=>S.cfg.engine==='gemini'&&S.cfg.key?'gemini':AI?'claude':S.cfg.key?'gemini':null;
 function heuristic(text){
@@ -420,6 +515,7 @@ function normalize(j){
   const n=v=>{if(v==null||v==='')return null;const x=+String(v).replace(',','.');return isFinite(x)?x:null};
   const d=v=>v&&String(v).trim()&&!/^(null|none|ne$|žádn)/i.test(String(v).trim())?String(v).trim():null;
   return sanity({name:String(j.name||'Nový recept').slice(0,120),servings:n(j.servings)?Math.round(n(j.servings)):null,time:j.time?String(j.time):null,source:j.source||null,
+    author:d(j.author),year:d(j.year),tags:(Array.isArray(j.tags)?j.tags:[]).map(cleanTag).filter(Boolean).slice(0,3),
     ingredients:(Array.isArray(j.ingredients)?j.ingredients:[]).filter(i=>i&&i.name).map(i=>({name:String(i.name),qty:n(i.qty),unit:i.unit?String(i.unit):null,cat:CATN[i.cat]?i.cat:'spiz',note:i.note?String(i.note):null,doubt:d(i.doubt)})),
     steps:(Array.isArray(j.steps)?j.steps:[]).map(s=>typeof s==='string'?{text:s,min:null,doubt:null}:{text:String(s?.text||''),min:n(s?.min),doubt:d(s?.doubt)}).filter(s=>s.text),notes:j.notes?String(j.notes):null,
     doubts:[...(j._cut?['Odpověď AI byla useknutá, část receptu může chybět. Porovnej s originálem.']:[]),...(Array.isArray(j.doubts)?j.doubts:[]).map(d).filter(Boolean)],others:(Array.isArray(j.otherRecipes)?j.otherRecipes:[]).map(d).filter(Boolean).slice(0,6)})}
@@ -444,6 +540,37 @@ async function convert(){
     r.id=uid();r.createdAt=Date.now();if(imgs.length)r.mode=best?'best':'fast';if(S.folder)r.folder=S.folder;if(imgs[0]){r.thumb=await dataURL(await shrink(imgs[0],360,.6));const o=[];for(const b of imgs)o.push(await shrink(b,1800,.82));await IDB.put(r.id,o);r.hasImg=o.length}
     clearInterval(tick);saveRecipe(r);S.scan={mode:sc.mode,imgs:[],text:'',busy:false,msg:'',err:''};const others=r.others||[];delete r.others;saveRecipe(r);go('recipe',r.id);const dc=doubtCount(r);if(others.length)sheet(`<h2>Vidím víc receptů</h2><p class="mut">Kromě „${esc(r.name)}“ je na fotce ${others.length===1?'ještě recept':'ještě tyto recepty'}: <b>${others.map(esc).join(', ')}</b>. Uložil jsem jen „${esc(r.name)}“.</p><p>Doporučuji fotit každý recept zvlášť, aby se nic nepomíchalo. Pokud potřebuješ, zakryj druhý recept rukou nebo fotku ořízni.</p><div class="row"><button class="btn" data-act="redo">Nafotit znovu</button><button class="btn pri" data-act="cls">Rozumím</button></div>`);if(!others.length)toast(dc?`Hotovo. ${dc} ${dc===1?'místo':dc<5?'místa':'míst'} ke kontrole.`:'Hotovo, vše se přečetlo bez nejasností.');
   }catch(e){clearInterval(tick);sc.busy=false;const m=e&&e.message||String(e);sc.err=/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď. Zkus to prosím znovu, případně foť recepty po jednom.':m;render()}}
+
+/* ---------- batch scan: whole notebook, auto-split into recipes ---------- */
+function parseMany(t){const list=v=>Array.isArray(v)?v:v&&Array.isArray(v.recipes)?v.recipes:v&&(v.ingredients||v.steps)?[v]:v&&v.error?[]:null;const ok=a=>a.filter(x=>x&&typeof x==='object');
+  if(t&&typeof t==='object'){const l=list(t);if(l)return ok(l)}
+  const s=String(t??'').replace(/```(json)?/gi,'').trim();
+  try{const l=list(JSON.parse(s));if(l)return ok(l)}catch(e){}
+  try{const l=list(JSON.parse(repair(s)));if(l){const a=ok(l);if(a.length)a[a.length-1]._cut=true;return a}}catch(e){}
+  const {out}=topObjs(s);const a=[];for(const o of out){try{const l=list(JSON.parse(o));if(l)a.push(...ok(l))}catch(e){}}if(a.length)return a;
+  throw new Error('AI vrátila nečitelnou odpověď. Zkus to prosím znovu.')}
+const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+function bprog(t){const e=document.getElementById('aiprog');if(!e)return;const n=(t.match(/"pages"\s*:/g)||[]).length,nm=[...t.matchAll(/"name"\s*:\s*"([^"]+)"\s*,\s*"servings"/g)].map(m=>m[1]).pop();e.textContent=nm?`Čtu: ${nm}${n?` (hotovo ${n})`:''}…`:'Čtu text ze stránek…'}
+async function batchRun(){
+  const sc=S.scan,b=S.batch;if(!b||b.busy)return;const eng=engine();if(!eng){b.err='Pro čtení fotek je potřeba AI. Vlož Gemini klíč v Nastavení.';return render()}
+  if(eng==='claude'&&!AIimg){b.err='Tady nejde číst fotky přes Claude. Nastav Gemini klíč.';return render()}
+  const best=S.cfg.quality==='best',size=best?3:5,N=b.pages.length;b.busy=true;b.err='';b.stop=false;
+  const folder=b.folder||null;if(folder&&!(S.cfg.folders||[]).includes(folder)){S.cfg.folders=[...(S.cfg.folders||[]),folder];saveLocal()}
+  try{while(b.pos<N&&!b.stop){
+      const start=b.pos,end=Math.min(N,start+size),chunk=b.pages.slice(start,end);b.msg=`Čtu ${end-start>1?`stránky ${start+1}–${end}`:`stránku ${start+1}`} z ${N}`;render();
+      let raw,tries=0;for(;;){try{raw=eng==='claude'?await claudeAI(chunk,'',best,{prompt:PROMPT_BATCH,raw:true,prog:bprog}):await gemini(chunk,'',best,{prompt:PROMPT_BATCH,raw:true,prog:bprog});break}
+        catch(e){const m=e&&e.message||'';if(/limit|Moc požadavků/i.test(m)&&tries<4&&!b.stop){tries++;for(let s=45;s>0&&!b.stop;s--){b.msg=`Bezplatný limit AI je na chvíli vyčerpaný, pokračuji za ${s} s`;const el=document.getElementById('bmsg');if(el)el.textContent=b.msg;await sleep(1000)}continue}throw e}}
+      const items=parseMany(raw).map(j=>{try{const pages=[...new Set((Array.isArray(j.pages)?j.pages:[]).map(Number).filter(n=>n>=1&&n<=chunk.length))].sort((a,c)=>a-c);const cut=j.cut===true||!!j._cut;const r=normalize(j);delete r.others;return(r.ingredients.length||r.steps.length)?{r,pages,cut}:null}catch(e){return null}}).filter(Boolean);
+      let next=end;const last=items[items.length-1];
+      if(end<N&&last&&last.cut&&last.pages.length&&last.pages[0]>1){items.pop();next=start+last.pages[0]-1}
+      else if(last&&last.cut&&end<N)last.r.doubts.push('Recept možná pokračuje na další stránce. Porovnej s originálem.');
+      for(const x of items){const r=x.r;r.id=uid();r.createdAt=Date.now();r.mode=best?'best':'fast';r.folder=folder;r.source=r.source||(folder?null:'Ze sešitu');
+        const pg=x.pages.length?x.pages:items.length===1?chunk.map((_,i)=>i+1):[];
+        if(pg.length){const imgs=pg.map(i=>chunk[i-1]);r.thumb=await dataURL(await shrink(imgs[0],360,.6));const o=[];for(const bl of imgs)o.push(await shrink(bl,1800,.82));await IDB.put(r.id,o);r.hasImg=o.length}
+        saveRecipe(r);b.found.push(r.id)}
+      b.pos=next;render()}
+    b.busy=false;b.done=b.pos>=N;b.msg='';if(b.done){sc.imgs=[];toast(b.found.length?`Hotovo: ${pl(b.found.length,'recept','recepty','receptů')}`:'Na stránkách jsem nenašel recept')}render()}
+  catch(e){b.busy=false;const m=e&&e.message||String(e);b.err=(/json|unexpected|syntax|token/i.test(m)?'AI vrátila nečitelnou odpověď.':m)+` Uloženo zatím ${b.found.length}, můžeš pokračovat od stránky ${b.pos+1}.`;render()}}
 
 /* ---------- timers & wake lock ---------- */
 let T=[];let actx=null,wl=null;try{T=JSON.parse(localStorage.getItem('receptar.timers')||'[]')}catch(e){T=[]}
@@ -502,41 +629,74 @@ const scanArt=`<svg viewBox="0 0 132 150" aria-hidden="true"><rect x="14" y="10"
 function top(title,back,right=''){return`<header class="top"><div class="wrap">${back?`<button class="ib" data-act="go" data-v="${back}" aria-label="Zpět">${ic('back')}</button>`:'<span class="ib"></span>'}<div class="t">${esc(title)}</div>${right||'<span class="ib"></span>'}</div></header>`}
 function tabs(){const n=S.shop.items.filter(i=>!i.done).length;const t=(v,i,l)=>`<button class="tab ${S.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}<span>${l}</span>${v==='shop'&&n?`<span class="bd">${n}</span>`:''}</button>`;
   return`<nav class="tabs"><div class="wrap">${t('home','book','Recepty')}<button class="cam" data-act="scan" aria-label="Vyfotit recept">${ic('cam')}</button>${t('shop','cart','Nákup')}</div></nav>`}
-function card(r){const ni=r.ingredients.length;return`<button class="rc" data-act="open" data-v="${r.id}"><div class="th" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':esc((r.name||'?')[0].toUpperCase())}</div><div><h3>${esc(r.name)}</h3><div class="meta">${[r.time?esc(r.time):'',pl(ni,'surovina','suroviny','surovin'),r.servings?pl(r.servings,'porce','porce','porcí'):''].filter(Boolean).join('<i>·</i>')}</div>${(r.folder&&!S.folder)||doubtCount(r)?`<div class="chips">${r.folder&&!S.folder?`<span class="chip">${ic('folder')}${esc(r.folder)}</span>`:''}${doubtCount(r)?`<span class="chip wchip">${doubtCount(r)} ke kontrole</span>`:''}</div>`:''}</div><span class="chev">›</span></button>`}
-function vHome(){const all=live();const f=S.q.trim().toLowerCase();const fs=folders();if(S.folder&&!fs.includes(S.folder))S.folder='';
-  let list=S.folder?all.filter(r=>r.folder===S.folder):all;if(f)list=list.filter(r=>(r.name+' '+r.ingredients.map(i=>i.name).join(' ')).toLowerCase().includes(f));
-  const cnt=n=>all.filter(r=>r.folder===n).length;
-  const chips=`<div class="folds"><button class="fchip ${S.folder?'':'on'}" data-act="fsel" data-v="">Vše <small>${all.length}</small></button>${fs.map(n=>`<button class="fchip ${S.folder===n?'on':''}" data-act="fsel" data-v="${esc(n)}">${ic('folder')}${esc(n)} <small>${cnt(n)}</small></button>`).join('')}<button class="fchip add" data-act="fnew">${ic('plus')}Složka</button></div>`;
-  return`<section class="hero"><button class="ib hgear" data-act="go" data-v="settings" aria-label="Nastavení">${ic('gear')}</button><div class="wrap"><div><h1>Receptář</h1><p>Vyfoť recept z knihy nebo z papírku a uvař ho krok za krokem.</p></div>${scanArt}</div></section>
-  <div class="wrap">${all.length||fs.length?`<input class="search" id="q" type="search" placeholder="Hledat recept nebo surovinu" value="${esc(S.q)}" autocomplete="off">${chips}
-  ${S.folder?`<div class="sec" style="margin:4px 0 12px"><h2>${esc(S.folder)}</h2><button class="chip" data-act="fedit">Upravit složku</button></div>`:''}
-  <div class="list">${list.map(card).join('')||`<p class="mut">${f?'Nic nenalezeno.':'Složka je prázdná. Recept do ní přidáš v jeho detailu tlačítkem Složka, nebo ho rovnou vyfoť, když je složka otevřená.'}</p>`}</div>`
+function card(r,hit){const ni=r.ingredients.length;return`<button class="rc" data-act="open" data-v="${r.id}"><div class="th" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':esc((r.name||'?')[0].toUpperCase())}${r.fav?`<span class="fav" aria-label="Oblíbený">${ic('heartf')}</span>`:''}</div><div><h3>${esc(r.name)}</h3><div class="meta">${[r.time?esc(r.time):'',pl(ni,'surovina','suroviny','surovin'),r.servings?pl(r.servings,'porce','porce','porcí'):''].filter(Boolean).join('<i>·</i>')}</div>${hit&&hit.length?`<div class="hit">Obsahuje: ${esc(hit.slice(0,3).join(', '))}</div>`:''}${(r.folder&&!S.folder)||doubtCount(r)?`<div class="chips">${r.folder&&!S.folder?`<span class="chip">${ic('folder')}${esc(r.folder)}</span>`:''}${doubtCount(r)?`<span class="chip wchip">${doubtCount(r)} ke kontrole</span>`:''}</div>`:''}</div><span class="chev">›</span></button>`}
+const thumbOf=(r,cls)=>`<div class="${cls}" ${r.thumb?`style="background-image:url('${esc(r.thumb)}')"`:''}>${r.thumb?'':esc((r.name||'?')[0].toUpperCase())}</div>`;
+function vHome(){const all=live();const qv=S.q.trim();const fs=folders();if(S.folder&&!fs.includes(S.folder))S.folder='';const ts=allTags();if(S.tag&&!ts.includes(S.tag))S.tag='';
+  let list=S.fav?all.filter(r=>r.fav):S.folder?all.filter(r=>r.folder===S.folder):all;if(S.tag)list=list.filter(r=>(r.tags||[]).includes(S.tag));
+  const hits={};if(qv){list=list.filter(r=>{const m=match(r,qv);if(m===false)return false;hits[r.id]=m;return true});list.sort((a,b)=>(hits[a.id].length?1:0)-(hits[b.id].length?1:0))}
+  const cnt=n=>all.filter(r=>r.folder===n).length,nf=all.filter(r=>r.fav).length;
+  const chips=`<div class="folds"><button class="fchip ${S.folder||S.fav?'':'on'}" data-act="fsel" data-v="">Vše <small>${all.length}</small></button><button class="fchip ${S.fav?'on':''}" data-act="ffav">${ic('heartf')}Oblíbené <small>${nf}</small></button>${fs.map(n=>`<button class="fchip ${S.folder===n?'on':''}" data-act="fsel" data-v="${esc(n)}">${ic('folder')}${esc(n)} <small>${cnt(n)}</small></button>`).join('')}<button class="fchip add" data-act="fnew">${ic('plus')}Složka</button></div>`;
+  const tagrow=ts.length?`<div class="tags">${ts.map(t=>`<button class="chip tg ${S.tag===t?'on':''}" data-act="tsel" data-v="${esc(t)}" aria-pressed="${S.tag===t}">#${esc(t)}</button>`).join('')}</div>`:'';
+  const plain=!qv&&!S.folder&&!S.fav&&!S.tag,rec=plain?all.filter(r=>r.cookedAt).sort((a,b)=>b.cookedAt-a.cookedAt).slice(0,8):[];
+  const recent=rec.length?`<div class="sec" style="margin:2px 0 10px"><h2 style="font-size:19px">Naposledy vařené</h2></div><div class="recent">${rec.map(r=>`<button data-act="open" data-v="${r.id}">${thumbOf(r,'ph')}<b>${esc(r.name)}</b><small>${ago(r.cookedAt)}${r.cooked>1?` · ${r.cooked}×`:''}</small></button>`).join('')}</div><div class="sec" style="margin:14px 0 10px"><h2 style="font-size:19px">Všechny recepty</h2></div>`:'';
+  const none=qv?'Nic nenalezeno. Zkus jiné slovo, třeba jednu surovinu.':S.fav?'Zatím žádné oblíbené. V receptu klepni nahoře na srdíčko.':S.tag?'S tímhle štítkem tu zatím nic není.':'Složka je prázdná. Recept do ní přidáš v jeho detailu tlačítkem Složka, nebo ho rovnou vyfoť, když je složka otevřená.';
+  return`<section class="hero"><button class="ib hgear" data-act="go" data-v="settings" aria-label="Nastavení">${ic('gear')}</button>${all.length?`<button class="ib hgear hbook" data-act="book" aria-label="Rodinná kuchařka, tisk a PDF">${ic('print')}</button>`:''}<div class="wrap"><div><h1>Receptář</h1><p>Vyfoť recept z knihy nebo z papírku a uvař ho krok za krokem.</p></div>${scanArt}</div></section>
+  <div class="wrap">${all.length||fs.length?`<input class="search" id="q" type="search" placeholder="Hledat recept, surovinu nebo štítek" value="${esc(S.q)}" autocomplete="off" aria-label="Hledat">${chips}${tagrow}
+  ${S.folder?`<div class="sec" style="margin:4px 0 12px"><h2>${esc(S.folder)}</h2><button class="chip" data-act="fedit">Upravit složku</button></div>`:''}${recent}
+  <div class="list">${list.map(r=>card(r,hits[r.id])).join('')||`<p class="mut">${none}</p>`}</div>`
   :`<div class="empty"><h2>Zatím tu nic není</h2><p class="mut">Klepni na velké tlačítko s foťákem a vyfoť první recept. Nebo si prohlédni ukázku.</p><div class="row"><button class="btn pri" data-act="scan">${ic('cam')}Vyfotit recept</button><button class="btn" data-act="sample">Ukázkový recept</button></div></div>`}</div>${tabs()}`}
-function vScan(){const sc=S.scan,eng=engine();
+function vScan(){const sc=S.scan,eng=engine(),b=S.batch;
   const st=eng==='claude'?'<span class="pill ok"><i></i>Recept přečte Claude</span>':eng==='gemini'?'<span class="pill ok"><i></i>Recept přečte Gemini</span>':'<span class="pill"><i></i>AI není nastavená</span>';
-  return top('Nový recept','home')+`<div class="wrap"><h1 style="margin:6px 0 16px">Přidat recept</h1><div class="seg"><button class="${sc.mode==='photo'?'on':''}" data-act="mode" data-v="photo">Fotka</button><button class="${sc.mode==='text'?'on':''}" data-act="mode" data-v="text">Text</button></div>
-  ${sc.mode==='photo'?`<label class="drop">${ic('cam')}<b>Vyfotit nebo vybrat fotku</b><span class="mut small">Recept může mít víc stránek, přidej je všechny.</span><input type="file" id="file" accept="image/*" multiple></label>
-  ${sc.imgs.length?`<div class="thumbs">${sc.imgs.map((m,i)=>`<div style="background-image:url('${m.url}')"><button data-act="rmimg" data-v="${i}" aria-label="Odebrat fotku">${ic('x')}</button></div>`).join('')}</div>`:'<p class="mut small">Tip: fotku dělej shora, rovně a na světle. Ručně psané recepty zvládne taky.</p>'}`
+  const seg=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['photo','Fotka'],['book','Celý sešit'],['text','Text']].map(([v,l])=>`<button class="${sc.mode===v?'on':''}" data-act="mode" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const thumbs=sc.imgs.length?`<div class="thumbs">${sc.imgs.map((m,i)=>`<div style="background-image:url('${m.url}')">${sc.mode==='book'?`<span class="pn">${i+1}</span>`:''}<button data-act="rmimg" data-v="${i}" aria-label="Odebrat fotku">${ic('x')}</button></div>`).join('')}</div>`:'';
+  const qual=`<label class="f">Kvalita čtení</label><div class="seg" style="margin-bottom:6px"><button class="${S.cfg.quality==='best'?'':'on'}" data-act="qual" data-v="fast">Rychle</button><button class="${S.cfg.quality==='best'?'on':''}" data-act="qual" data-v="best">Přesně (rukopis)</button></div><p class="mut small" style="margin:0">${S.cfg.quality==='best'?'Když rychlé čtení nesedí. Nejlepší model zdarma a fotka v plném rozlišení. Důkladnější, ale trvá déle (20 až 40 s).':'Zvládne tištěné i ručně psané recepty. Začni tímhle, přesnější čtení můžeš kdykoli zkusit potom.'}</p>`;
+  const head=top('Nový recept','home')+`<div class="wrap"><h1 style="margin:6px 0 16px">Přidat recept</h1>${seg}`;
+  if(sc.mode==='book'){const found=b?b.found.map(id=>S.recipes[id]).filter(r=>r&&!r.deleted):[];const flist=found.length?`<div class="list" style="margin-top:14px">${found.map(r=>card(r)).join('')}</div>`:'';
+    if(b&&b.busy)return head+`<div class="busy" style="align-items:flex-start"><div class="spin"></div><div style="flex:1"><b id="bmsg">${esc(b.msg)}</b><div class="prog acc" style="margin:10px 0 6px"><i style="width:${b.pos/b.pages.length*100}%"></i></div><div class="mut small" id="aiprog">Posílám stránky…</div><div class="small" style="margin-top:2px"><b>Nalezeno: ${pl(found.length,'recept','recepty','receptů')}</b></div></div></div>
+      <p class="mut small">Každý hotový recept se ukládá hned. Nezavírej appku, ale klidně si mezitím prohlížej recepty.</p><button class="btn ghost blk" data-act="batchStop" ${b.stop?'disabled':''}>${b.stop?'Zastavuji po dočtení…':'Zastavit'}</button>${flist}</div>`;
+    if(b&&b.done)return head+`<div class="empty" style="text-align:left;padding:20px"><h2>${found.length?`Hotovo, ${pl(found.length,'recept','recepty','receptů')}`:'Žádný recept'}</h2><p class="mut" style="margin:8px 0 0">${found.length?`Každý recept je uložený zvlášť i se svými stránkami${b.folder?` ve složce ${esc(b.folder)}`:''}. Projdi místa ke kontrole.`:'Na stránkách jsem nenašel recept. Zkus ostřejší fotky.'}</p></div>${flist}
+      <div class="row" style="margin:16px 0 24px"><button class="btn" data-act="batchReset">Další sešit</button><button class="btn pri" data-act="batchHome">Do receptáře</button></div></div>`;
+    const paused=b&&b.pos>0;
+    return head+`<label class="drop">${ic('pages')}<b>Vyfotit stránky sešitu</b><span class="mut small">Nafoť stránky popořadě, klidně celý sešit. Recepty od sebe oddělím a každý uložím zvlášť i s jeho stránkou.</span><input type="file" id="file" accept="image/*" multiple></label>
+    ${thumbs||'<p class="mut small">Tip: každou stránku foť zvlášť, shora a na světle. Pořadí fotek je pořadí stránek, recept přes dvě stránky spojím.</p>'}
+    <label class="f" for="bfold">Uložit do složky</label><input class="in" id="bfold" list="bfl" maxlength="40" placeholder="např. Babiččin sešit" value="${esc(sc.folder??S.folder??'')}" autocomplete="off"><datalist id="bfl">${folders().map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+    ${qual}<div style="margin:14px 0">${st}</div>
+    ${paused?`<div class="row"><button class="btn" data-act="batchReset">Začít znovu</button><button class="btn pri" data-act="batchGo">${ic('spark')}Pokračovat od str. ${b.pos+1}</button></div>`
+      :`<button class="btn pri blk" data-act="batchGo" ${sc.imgs.length?'':'disabled'}>${ic('spark')}Rozdělit na recepty${sc.imgs.length?` (${pl(sc.imgs.length,'stránka','stránky','stránek')})`:''}</button>`}
+    ${b&&b.err?`<p class="err">${esc(b.err)}</p>`:paused?`<p class="mut small">Zastaveno. Uloženo zatím ${pl(found.length,'recept','recepty','receptů')}.</p>`:''}${flist}</div>`}
+  return head+`${sc.mode==='photo'?`<label class="drop">${ic('cam')}<b>Vyfotit nebo vybrat fotku</b><span class="mut small">Recept může mít víc stránek, přidej je všechny.</span><input type="file" id="file" accept="image/*" multiple></label>
+  ${thumbs||'<p class="mut small">Tip: fotku dělej shora, rovně a na světle. Ručně psané recepty zvládne taky. Celý sešit naráz přidáš v záložce Celý sešit.</p>'}`
   :`<textarea class="in" id="ptext" placeholder="Vlož text receptu: název, suroviny a postup.">${esc(sc.text)}</textarea><p class="mut small">Tip: v aplikaci Fotky podrž prst na textu receptu, dej „Vybrat vše“ a „Kopírovat“, pak sem vlož.</p>`}
-  ${sc.mode==='photo'?`<label class="f">Kvalita čtení</label><div class="seg" style="margin-bottom:6px"><button class="${S.cfg.quality==='best'?'':'on'}" data-act="qual" data-v="fast">Rychle</button><button class="${S.cfg.quality==='best'?'on':''}" data-act="qual" data-v="best">Přesně (rukopis)</button></div><p class="mut small" style="margin:0">${S.cfg.quality==='best'?'Když rychlé čtení nesedí. Nejlepší model zdarma a fotka v plném rozlišení. Důkladnější, ale trvá déle (20 až 40 s).':'Zvládne tištěné i ručně psané recepty. Začni tímhle, přesnější čtení můžeš kdykoli zkusit potom.'}</p>`:''}
+  ${sc.mode==='photo'?qual:''}
   <div style="margin:14px 0">${st}</div>
   <button class="btn pri blk" data-act="convert" ${sc.busy?'disabled':''}>${ic('spark')}Převést na recept</button>
   ${sc.busy?`<div class="busy"><div class="spin"></div><div><b>${esc(sc.msg)}</b><div class="mut small" id="aiprog">Posílám fotky…</div><div class="mut small" id="aitime"></div></div></div>`:''}${sc.err?`<p class="err">${esc(sc.err)}</p>`:''}</div>`}
 function grouped(r,fn){return CATS.map(([c,l,col])=>{const it=r.ingredients.map((x,i)=>[x,i]).filter(([x])=>x.cat===c);return it.length?`<div class="grp"><span class="dot" style="background:${col}"></span>${l}</div>${it.map(([x,i])=>fn(x,i)).join('')}`:''}).join('')}
-function banner(r){const n=doubtCount(r);if(!n)return r.hasImg?`<div style="margin-top:12px"><button class="chip" data-act="orig">${ic('cam')}Originální fotka</button></div>`:'';
+function banner(r){const n=doubtCount(r);if(!n)return r.hasImg?`<div style="margin-top:12px"><button class="chip" data-act="split" aria-pressed="${S.split}">${ic('cam')}${S.split?'Skrýt originál':'Originál vedle přepisu'}</button></div>`:'';
   return`<div class="warnb" id="warnb"><h3>${n} ${n===1?'místo':n<5?'místa':'míst'} ke kontrole</h3><div class="small">Tady si při čtení nejsem jistý. Projdi je, ať chyba nevyleze až při vaření.</div>${(r.doubts||[]).length?`<ul>${r.doubts.map((d,i)=>`<li>${esc(d)} <button class="chip" data-act="dok" data-v="g${i}" style="margin-left:4px;background:rgba(0,0,0,.08)">Beru na vědomí</button></li>`).join('')}</ul>`:''}
-  <div class="row"><button class="btn pri" data-act="dnext">Projít</button>${r.hasImg?`<button class="btn" data-act="orig">Originál</button>`:''}<button class="btn" data-act="dall">Vše je správně</button></div></div>`}
-function vRecipe(){const r=S.recipes[S.cur];if(!r||r.deleted)return go('home');const k=factor(r);const sv=S.srv[r.id]||r.servings||1;
-  return top('', 'home',`<button class="ib" data-act="edit" aria-label="Upravit">${ic('edit')}</button>`)+`
-  <div class="wrap"><h1 style="margin-top:6px">${esc(r.name)}</h1><div class="chips" style="margin-top:10px">${r.time?`<span class="chip">${ic('clock')}${esc(r.time)}</span>`:''}<span class="chip">${pl(r.ingredients.length,'surovina','suroviny','surovin')}</span><span class="chip">${pl(r.steps.length,'krok','kroky','kroků')}</span><button class="chip" data-act="fpick" style="background:var(--acc-soft);color:var(--acc)">${ic('folder')}${r.folder?esc(r.folder):'Přidat do složky'}</button>${r.source?`<span class="chip">${esc(r.source)}</span>`:''}</div>
+  <div class="row"><button class="btn pri" data-act="dnext">Projít</button>${r.hasImg?`<button class="btn" data-act="split">${S.split?'Skrýt originál':'Originál'}</button>`:''}<button class="btn" data-act="dall">Vše je správně</button></div></div>`}
+function storyBox(r){if(!r.story&&!r.author&&!r.year)return'';const by=[r.author,r.year].filter(Boolean).join(', ');
+  return`<div class="story"><button class="ib" data-act="story" aria-label="Upravit příběh receptu">${ic('edit')}</button>${r.story?`<p>${esc(r.story)}</p>`:''}${by?`<div class="by" ${r.story?'':'style="margin-top:22px"'}>${r.story?'— ':'Recept: '}${esc(by)}</div>`:''}</div>`}
+function opane(r){if(!S.split||!r.hasImg)return'';const u=OU[r.id];
+  return`<div class="opane" id="opane"><div class="obar"><span>Originál${u&&u.length>1?` · ${pl(u.length,'strana','strany','stran')}`:''}</span><button data-act="zoom" data-v="-1" aria-label="Oddálit">−</button><button data-act="zoom" data-v="1" aria-label="Přiblížit">+</button><button data-act="orig" aria-label="Celá obrazovka">${ic('cam')}</button><button data-act="split" aria-label="Zavřít originál">${ic('x')}</button></div>
+  <div class="pgs" style="--z:${S.zoom}">${!u?'<p class="mut small" style="padding:14px">Načítám fotku…</p>':u.length?u.map((x,i)=>`<img src="${x}" alt="Originál, strana ${i+1}">`).join(''):'<p class="mut small" style="padding:14px">Originální fotka je uložená jen v telefonu, kde byl recept vyfocen.</p>'}</div></div>`}
+function vRecipe(){const r=S.recipes[S.cur];if(!r||r.deleted)return go('home');const k=factor(r);const base=r.servings||1,sv=S.srv[r.id]||base,tg=r.tags||[];
+  const right=`<div style="display:flex"><button class="ib" data-act="fav" aria-label="${r.fav?'Odebrat z oblíbených':'Přidat do oblíbených'}" aria-pressed="${!!r.fav}" style="color:${r.fav?'var(--acc)':'inherit'}">${ic(r.fav?'heartf':'heart')}</button><button class="ib" data-act="edit" aria-label="Upravit">${ic('edit')}</button></div>`;
+  return top('', 'home',right)+`
+  <div class="wrap"><h1 style="margin-top:6px">${esc(r.name)}</h1><div class="chips" style="margin-top:10px">${r.time?`<span class="chip">${ic('clock')}${esc(r.time)}</span>`:''}<span class="chip">${pl(r.ingredients.length,'surovina','suroviny','surovin')}</span><span class="chip">${pl(r.steps.length,'krok','kroky','kroků')}</span>${r.source?`<span class="chip">${esc(r.source)}</span>`:''}</div>
+  <div class="chips" style="margin-top:8px"><button class="chip" data-act="fpick" style="background:var(--acc-soft);color:var(--acc)">${ic('folder')}${r.folder?esc(r.folder):'Přidat do složky'}</button>${tg.map(t=>`<button class="chip" data-act="tagpick">#${esc(t)}</button>`).join('')}<button class="chip tg" data-act="tagpick">${ic('tag')}${tg.length?'Štítky':'Přidat štítek'}</button>${r.story||r.author||r.year?'':`<button class="chip tg" data-act="story">${ic('quote')}Přidat příběh</button>`}</div>
+  ${r.cookedAt?`<p class="mut small" style="margin:10px 0 0">Naposledy uvařeno ${ago(r.cookedAt)}${r.cooked>1?` · celkem ${r.cooked}×`:''}</p>`:''}
+  ${storyBox(r)}
   ${banner(r)}
+  ${opane(r)}
   ${r.mode==='fast'&&r.hasImg?`<div style="margin-top:10px"><button class="chip" data-act="reread" style="background:transparent;border:1.5px solid var(--line);color:var(--mut)">${ic('spark')}Nesedí to? Přečíst znovu přesněji</button></div>`:''}
-  <div class="sec"><h2>Suroviny</h2><div class="stepper"><button data-act="srv" data-v="-1" aria-label="Méně">−</button><b>${r.servings?sv+' '+(sv===1?'porce':sv<5?'porce':'porcí'):'× '+sv}</b><button data-act="srv" data-v="1" aria-label="Více">+</button></div></div>
+  <div class="sec"><h2>Suroviny</h2><div class="stepper"><button data-act="srv" data-v="-1" aria-label="Méně">−</button><button class="sv" data-act="srvset" aria-label="Zvolit počet porcí">${r.servings?pl(sv,'porce','porce','porcí'):fq(sv,false)+'×'}</button><button data-act="srv" data-v="1" aria-label="Více">+</button></div></div>
+  ${sv!==base?`<p class="small mut" style="margin:-4px 0 0;text-align:right">Přepočteno z ${r.servings?pl(base,'porce','porce','porcí'):'původního množství'} · <button class="lnk" data-act="srvreset">vrátit</button></p>`:''}
   ${grouped(r,(x,i)=>`<div class="ing ${x.doubt?'dbt':''}" id="ing${i}"><span class="q">${esc(qtyStr(x,k))||(x.doubt?'?':'')}</span><span class="n">${esc(x.name)}${x.note?`<small>${esc(x.note)}</small>`:''}${x.doubt?`<span class="dq">${esc(x.doubt)}</span><span class="dbtn"><button class="ok" data-act="dok" data-v="i${i}">${ic('check')}Je to správně</button><button data-act="dfix" data-v="i${i}">Opravit</button>${r.hasImg?`<button data-act="orig">Originál</button>`:''}</span>`:''}</span></div>`)||'<p class="mut">Bez surovin.</p>'}
   <div class="sec"><h2>Postup</h2></div><ol class="steps">${r.steps.map((s,i)=>`<li class="${s.doubt?'dbt':''}" id="st${i}"><div>${esc(s.text)}${s.doubt?`<span class="dq">${esc(s.doubt)}</span><span class="dbtn"><button class="ok" data-act="dok" data-v="s${i}">${ic('check')}Je to správně</button><button data-act="dfix" data-v="s${i}">Opravit</button>${r.hasImg?`<button data-act="orig">Originál</button>`:''}</span>`:''}${s.min?`<div><button class="chip tchip" data-act="timer" data-v="${s.min}" data-l="${esc(r.name)}">${ic('clock')}Minutka ${s.min} min</button></div>`:''}</div></li>`).join('')}</ol>
   ${r.notes?`<div class="note">${esc(r.notes)}</div>`:''}
   <div class="sticky"><div class="row"><button class="btn but" data-act="check">${ic('check')}Mám vše?</button><button class="btn pri" data-act="cook">${ic('pot')}Vařit</button></div></div>
-  <div class="row" style="margin:22px 0 10px"><button class="btn ghost" data-act="edit">${ic('edit')}Upravit</button><button class="btn ghost" data-act="del" style="color:var(--warn)">${ic('trash')}Smazat</button></div></div>${tabs()}`}
+  <div class="row row3" style="margin:22px 0 10px"><button class="btn ghost" data-act="printOne">${ic('print')}Tisk</button><button class="btn ghost" data-act="edit">${ic('edit')}Upravit</button><button class="btn ghost" data-act="del" style="color:var(--warn)">${ic('trash')}Smazat</button></div></div>${tabs()}`}
 function vCheck(){const r=S.recipes[S.cur];if(!r)return go('home');const h=new Set(S.have[r.id]||[]);const k=factor(r);const n=r.ingredients.length,d=r.ingredients.filter((_,i)=>h.has(i)).length,miss=n-d;
   return top('Kontrola zásob','recipe')+`<div class="wrap"><h1 style="margin-top:6px">${esc(r.name)}</h1><p class="mut" style="margin:8px 0 0">Otevři lednici a spíž a odklikej, co máš doma.</p>
   <div class="prog"><i style="width:${n?d/n*100:0}%"></i></div><p class="small" style="margin:0 0 6px"><b>${d} z ${n}</b> <span class="mut">${miss?'· chybí '+miss:'· máš všechno'}</span></p>
@@ -551,7 +711,7 @@ function vCook(){const r=S.recipes[S.cur];if(!r)return go('home');const k=factor
   const auto=S.cfg.autoRead!==false;const hd=`<div class="hd"><button class="ib" data-act="go" data-v="recipe" aria-label="Zavřít vaření">${ic('x')}</button>${mode==='steps'&&!S.cfg.ttsOff?`<button class="ib" data-act="autoread" aria-label="${auto?'Vypnout':'Zapnout'} automatické předčítání" style="color:${auto?'var(--acc)':'var(--mut)'}">${ic(auto?'spk':'mute')}</button>`:''}${mode==='steps'?`<div class="bar" id="bar">${r.steps.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}<i></i></div>`:`<div style="flex:1;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(r.name)}</div>`}</div>`;
   if(mode==='list'){const d=new Set(S.done[r.id]||[]);
     return`<div class="cook">${hd}${wlp}<div class="clist">${r.steps.map((s,i)=>`<div class="cst ${d.has(i)?'done':''}" data-act="sdone" data-v="${i}" role="button" tabindex="0" aria-pressed="${d.has(i)}"><span class="no">${d.has(i)?ic('check'):i+1}</span><div><div class="tt">${esc(s.text)}</div>${used(s)}<div style="display:flex;flex-wrap:wrap;align-items:center">${S.cfg.ttsOff?'':`<button class="say" data-act="say" data-v="s${i}" data-lbl="Přečíst" aria-label="Přečíst krok">${ic('play')}<span>Přečíst</span></button>`}${s.min?tbtn(s,i,'chip tchip'):''}</div></div></div>`).join('')}<p class="mut small" style="text-align:center">Klepnutím na krok ho odškrtneš.</p></div><div class="ctimers" id="ctimers"></div>
-    <div class="ft" style="grid-template-columns:1fr"><button class="btn pri" data-act="go" data-v="recipe">Hotovo, dobrou chuť</button></div></div>`}
+    <div class="ft" style="grid-template-columns:1fr"><button class="btn pri" data-act="cooked">Hotovo, dobrou chuť</button></div></div>`}
   const slides=r.steps.map((s,i)=>`<section class="slide" data-i="${i}"><div class="k">Krok ${i+1} z ${N}</div><div class="tx">${esc(s.text)}</div>${used(s)}<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px">${S.cfg.ttsOff?'':`<button class="say" data-act="say" data-v="s${i}" data-lbl="Přečíst nahlas" style="min-height:52px;font-size:17px">${ic('play')}<span>Přečíst nahlas</span></button>`}</div>${tbtn(s,i,'btn but bigt')}</section>`).join('');
   return`<div class="cook">${hd}${wlp}
   <div class="track" id="track">${slides}<section class="slide" style="justify-content:center;text-align:center;align-items:center"><svg viewBox="0 0 24 24" style="width:90px;color:var(--acc)">${P.pot}</svg><div class="tx" style="margin-top:14px">Dobrou chuť!</div><p class="mut">Recept ${esc(r.name)} je hotový.</p><button class="btn pri" data-act="go" data-v="recipe" style="margin-top:12px">Zpět k receptu</button></section></div>
@@ -560,11 +720,15 @@ function vEdit(){const d=S.draft;if(!d)return go('home');const opt=c=>CATS.map((
   return top(d.isNew?'Nový recept':'Úprava receptu','recipe',`<button class="ib" data-act="saveEdit" aria-label="Uložit" style="color:var(--acc)">${ic('check')}</button>`)+`<div class="wrap"><form id="ef" autocomplete="off">
   <label class="f" for="e_name">Název</label><input class="in" id="e_name" value="${esc(d.name)}">
   <div class="row"><div style="flex:1"><label class="f" for="e_srv">Porcí</label><input class="in" id="e_srv" inputmode="numeric" value="${d.servings??''}"></div><div style="flex:2"><label class="f" for="e_time">Čas</label><input class="in" id="e_time" value="${esc(d.time||'')}" placeholder="např. 45 min"></div></div>
+  <label class="f" for="e_tags">Štítky <span class="mut" style="font-weight:500">(oddělené čárkou)</span></label><input class="in" id="e_tags" value="${esc((d.tags||[]).join(', '))}" placeholder="např. Polévka, Vánoce">
   <div class="sec"><h2>Suroviny</h2></div>${d.ingredients.map((x,i)=>`<div class="er" data-i="${i}"><input class="in" data-f="qty" inputmode="decimal" placeholder="Množ." value="${x.qty??''}"><input class="in" data-f="unit" placeholder="Jedn." value="${esc(x.unit||'')}"><input class="in" data-f="name" placeholder="Surovina" value="${esc(x.name)}"><button type="button" class="ib" data-act="rmIng" data-v="${i}" aria-label="Odebrat">${ic('x')}</button><select class="in" data-f="cat">${opt(x.cat)}</select></div>`).join('')}
   <button type="button" class="btn ghost blk" data-act="addIng">${ic('plus')}Přidat surovinu</button>
   <div class="sec"><h2>Postup</h2></div>${d.steps.map((s,i)=>`<div class="er2" data-s="${i}"><textarea class="in" data-f="text" style="min-height:84px">${esc(s.text)}</textarea><button type="button" class="ib" data-act="rmStep" data-v="${i}" aria-label="Odebrat krok">${ic('x')}</button><input class="in" data-f="min" inputmode="numeric" placeholder="Minutka (min)" value="${s.min??''}"></div>`).join('')}
   <button type="button" class="btn ghost blk" data-act="addStep">${ic('plus')}Přidat krok</button>
   <label class="f" for="e_notes">Poznámky</label><textarea class="in" id="e_notes" style="min-height:90px">${esc(d.notes||'')}</textarea>
+  <div class="sec"><h2>Příběh receptu</h2></div><div class="row"><div style="flex:2 1 160px"><label class="f" for="e_author" style="margin-top:0">Od koho</label><input class="in" id="e_author" value="${esc(d.author||'')}" placeholder="např. babička Marie"></div><div style="flex:1 1 90px"><label class="f" for="e_year" style="margin-top:0">Rok</label><input class="in" id="e_year" inputmode="numeric" value="${esc(d.year||'')}" placeholder="např. 1978"></div></div>
+  <label class="f" for="e_story">Příběh nebo vzpomínka</label><textarea class="in" id="e_story" style="min-height:90px" placeholder="Kdy se recept vařil, komu chutnal, co se k němu váže…">${esc(d.story||'')}</textarea>
+  <label class="f">Fotka originálu</label><label class="btn ghost blk" style="position:relative">${ic('cam')}${d.hasImg?'Nahradit fotku originálu':'Přidat fotku originálu'}<input type="file" id="e_img" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label>${S.draftImgs&&S.draftImgs.length?`<p class="small mut" style="margin:6px 0 0">Připraveno: ${pl(S.draftImgs.length,'fotka','fotky','fotek')}, uloží se s receptem.</p>`:''}
   <button type="submit" class="btn pri blk" style="margin:20px 0 30px">Uložit recept</button></form></div>`}
 function vShop(){const it=S.shop.items;const open=it.filter(i=>!i.done),done=it.filter(i=>i.done);
   const row=i=>`<button class="chk ${i.done?'on':''}" data-act="buy" data-v="${i.id}"><span class="bx">${ic('check')}</span><span><span class="nm">${esc(i.name)}</span>${i.from?`<div class="from">${esc(i.from)}</div>`:''}</span><span class="qq">${esc(i.qty||'')}</span></button>`;
@@ -589,27 +753,57 @@ function vSettings(){const eng=engine();return`<header class="top"><div class="w
   <label class="f">Hlas</label>${Object.entries(VOICES).map(([k,l])=>{const on=(S.cfg.voiceEng||'gemini')==='gemini'&&(S.cfg.voice||'Sulafat')===k;return`<button class="fopt ${on?'on':''}" data-act="voice" data-v="${k}"><span>${l}</span><span class="small mut">${on?'Vybráno · ':''}ukázka</span></button>`}).join('')}
   <button class="fopt ${S.cfg.voiceEng==='phone'?'on':''}" data-act="phonevoice"><span>Hlas telefonu (bez internetu)</span><span class="small mut">${S.cfg.voiceEng==='phone'?'Vybráno · ':''}ukázka</span></button>
   <p class="mut small">Hlasy Gemini jsou zdarma s tvým klíčem a přečtené kroky se ukládají, takže se příště přehrají hned. Když Gemini nejde, přečte to hlas telefonu.</p>`}</div>
+  <div class="set"><h3>Rodinná kuchařka</h3><p class="mut small">Všechny nebo vybrané recepty jako hezká knížka k tisku nebo do PDF, i s příběhy a originálními fotkami.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="book">${ic('print')}Vytvořit kuchařku</button></div></div>
   <div class="set"><h3>Ukládání</h3><p class="mut small">${sync==='cloud'?'Recepty se ukládají k tvému účtu Claude a jsou dostupné i na dalších zařízeních.':'Recepty se ukládají v tomhle telefonu.'} Celkem receptů: ${live().length}.</p>
   <div class="row" style="margin-top:12px"><button class="btn" data-act="sample">Přidat ukázkový recept</button></div></div>
   <div class="set"><h3>Na plochu iPhonu</h3><p class="mut small">V Safari klepni na Sdílet a pak „Přidat na plochu“. Receptář se pak otevírá jako normální aplikace.</p></div></div>${tabs()}`}
 
-const V={home:vHome,scan:vScan,recipe:vRecipe,check:vCheck,cook:vCook,edit:vEdit,shop:vShop,settings:vSettings};
+function bookSel(b){const all=live();if(b.only)return[S.recipes[b.only]].filter(r=>r&&!r.deleted);const v=b.sel||'all';
+  const rs=v==='fav'?all.filter(r=>r.fav):v.startsWith('f:')?all.filter(r=>r.folder===v.slice(2)):v.startsWith('t:')?all.filter(r=>(r.tags||[]).includes(v.slice(2))):all;return rs.slice().sort((a,c)=>a.name.localeCompare(c.name,'cs'))}
+function bkRecipe(r,k){const sv=Math.round((r.servings||1)*k*100)/100;
+  const meta=[r.servings?pl(sv,'porce','porce','porcí'):k!==1?fq(k,false)+'× množství':'',r.time?esc(r.time):'',(r.tags||[]).map(t=>'#'+esc(t)).join(' ')].filter(Boolean).join(' · ');const by=[r.author,r.year].filter(Boolean).join(', ');
+  return`<article class="page bk-r">${r.folder?`<div class="kick">${esc(r.folder)}</div>`:''}<h2>${esc(r.name)}</h2>${meta?`<div class="meta">${meta}</div>`:''}
+  ${r.story||by?`<blockquote class="bk-story">${r.story?esc(r.story):''}${by?`<footer>${r.story?'— ':'Recept: '}${esc(by)}</footer>`:''}</blockquote>`:''}
+  <div class="bk-cols"><div><h3>Suroviny</h3><ul class="bk-ing">${r.ingredients.map(x=>{const q=qtyStr(x,k);return`<li>${q?`<b>${esc(q)}</b> `:''}${esc(x.name)}${x.note?` <i>(${esc(x.note)})</i>`:''}</li>`}).join('')}</ul></div><div><h3>Postup</h3><ol class="bk-st">${r.steps.map(s=>`<li>${esc(s.text)}</li>`).join('')}</ol></div></div>
+  ${r.notes?`<div class="bk-note">${esc(r.notes)}</div>`:''}${S.book.imgs&&r.hasImg?`<div class="bk-img" data-img="${r.id}"></div>`:''}</article>`}
+const tgl=(id,l,hint,on)=>`<label class="f" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px"><span>${l}${hint?`<br><span class="mut small" style="font-weight:500">${hint}</span>`:''}</span><input type="checkbox" id="${id}" ${on?'checked':''} style="width:28px;height:28px;accent-color:var(--acc);flex:none"></label>`;
+function vBook(){const b=S.book;if(!b)return go('home');const rs=bookSel(b),all=live(),one=!!b.only;
+  const opts=[['all',`Všechny recepty (${all.length})`],['fav',`Oblíbené (${all.filter(r=>r.fav).length})`],...folders().map(f=>['f:'+f,'Složka: '+f]),...allTags().map(t=>['t:'+t,'Štítek: #'+t])];
+  const ctl=`<div class="wrap noprint"><h1 style="margin:6px 0 8px">${one?'Tisk receptu':'Rodinná kuchařka'}</h1><p class="mut" style="margin:0 0 16px">${one?'Recept vytiskneš, nebo ho uložíš jako PDF.':'Recepty vytiskneš jako knížku, nebo je uložíš do PDF a pošleš rodině.'}</p>
+  <div class="set">${one?'':`<label class="f" for="bk_t" style="margin-top:0">Název</label><input class="in" id="bk_t" maxlength="60" value="${esc(b.title)}"><label class="f" for="bk_s">Podtitul</label><input class="in" id="bk_s" maxlength="80" value="${esc(b.sub)}" placeholder="např. Recepty naší rodiny"><label class="f" for="bk_sel">Které recepty</label><select class="in" id="bk_sel">${opts.map(([v,l])=>`<option value="${esc(v)}" ${b.sel===v?'selected':''}>${esc(l)}</option>`).join('')}</select>${tgl('bk_c','Obálka a obsah','',b.cover)}`}
+  ${tgl('bk_i','Přidat originální fotky','Jen u receptů vyfocených v tomhle telefonu.',b.imgs)}</div>
+  <button class="btn pri blk" data-act="print" ${rs.length?'':'disabled'}>${ic('print')}Tisk nebo PDF</button>
+  <p class="mut small" style="margin:10px 0 18px">Na iPhonu se otevře okno Tisk. PDF uložíš přes tlačítko Sdílet nahoře v tom okně.</p>
+  <div class="grp">Náhled · ${pl(rs.length,'recept','recepty','receptů')}</div></div>`;
+  const cover=!one&&b.cover&&rs.length?`<section class="page bk-cover"><div class="rule"></div><h1>${esc(b.title||'Rodinná kuchařka')}</h1>${b.sub?`<div class="sub">${esc(b.sub)}</div>`:''}<svg viewBox="0 0 24 24" style="color:var(--acc)" aria-hidden="true">${P.pot}</svg><div class="yr">${new Date().getFullYear()}</div></section><section class="page bk-toc"><h2>Obsah</h2><ol>${rs.map(r=>`<li>${esc(r.name)}${r.author?` <small>· ${esc(r.author)}</small>`:''}</li>`).join('')}</ol></section>`:'';
+  return top('',one?'recipe':'home')+ctl+`<div class="book">${cover}${rs.map(r=>bkRecipe(r,one?factor(r):1)).join('')||'<p class="mut wrap">Tady zatím nejsou žádné recepty.</p>'}</div>`}
+let bookLoad=Promise.resolve(),bookReady=true;
+const V={home:vHome,scan:vScan,recipe:vRecipe,check:vCheck,cook:vCook,edit:vEdit,shop:vShop,settings:vSettings,book:vBook};
 function render(){const out=V[S.view]?.();if(typeof out!=='string')return;$('#app').innerHTML=out;document.body.classList.toggle('cooking',S.view==='cook');bindView();drawTimers()}
 let lastStep=-1;
-function stepArrive(i){const r=S.recipes[S.cur];if(!r||S.view!=='cook'||i===lastStep)return;lastStep=i;if(i>=r.steps.length){stopSpeak();return}if(!S.cfg.ttsOff&&S.cfg.autoRead!==false){speak(stepText(r.steps[i],i),'s'+i);prefetch(r,i+1)}else stopSpeak()}
+function stepArrive(i){const r=S.recipes[S.cur];if(!r||S.view!=='cook'||i===lastStep)return;lastStep=i;if(i>=r.steps.length){stopSpeak();markCooked(r);return}if(!S.cfg.ttsOff&&S.cfg.autoRead!==false){speak(stepText(r.steps[i],i),'s'+i);prefetch(r,i+1)}else stopSpeak()}
 function go(v,id){if(v!=='cook'||S.view!=='cook')stopSpeak();lastStep=-1;if(id!==undefined)S.cur=id;if(S.view==='cook'&&v!=='cook')lock(false);S.view=v;render();window.scrollTo(0,0);if(v==='cook'){lock(true);setTimeout(wlState,0);requestAnimationFrame(()=>{$('#track')?.scrollTo(0,0);if((S.cfg.cookMode||'steps')==='steps')stepArrive(0)})}}
 function bindView(){
   const qi=$('#q');if(qi)qi.oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
-  const fi=$('#file');if(fi)fi.onchange=async e=>{const fs=[...e.target.files];S.scan.err='';for(const f of fs){try{const b=await shrink(f,2048,.88);S.scan.imgs.push({blob:b,url:URL.createObjectURL(b)})}catch(x){S.scan.err=x.message}}render()};
+  const fi=$('#file');if(fi)fi.onchange=async e=>{const fs=[...e.target.files];S.scan.err='';if(S.batch&&!S.batch.busy)S.batch=null;for(const f of fs){try{const b=await shrink(f,2048,.88);S.scan.imgs.push({blob:b,url:URL.createObjectURL(b)})}catch(x){S.scan.err=x.message}}render()};
   const pt=$('#ptext');if(pt)pt.oninput=e=>{S.scan.text=e.target.value};
   const tr=$('#track');if(tr){tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);[...$('#bar').children].forEach((b,j)=>b.classList.toggle('on',j<=i));clearTimeout(tr._t);tr._t=setTimeout(()=>stepArrive(i),220)}}
   const ef=$('#ef');if(ef)ef.onsubmit=e=>{e.preventDefault();A.saveEdit()};
   const tt=$('#ttson');if(tt)tt.onchange=e=>{S.cfg.ttsOff=!e.target.checked;if(S.cfg.ttsOff)stopSpeak();saveLocal();const y=scrollY;render();scrollTo(0,y);toast(S.cfg.ttsOff?'Předčítání vypnuto':'Předčítání zapnuto')};
   const sl=$('#sleep');if(sl)sl.onchange=e=>{S.cfg.allowSleep=e.target.checked;saveLocal();toast(e.target.checked?'Displej může při vaření zhasnout':'Displej při vaření nezhasne')};
   const vo=$('#vol');if(vo){vo.oninput=e=>{$('#volv').textContent=e.target.value+' %'};vo.onchange=e=>{S.cfg.vol=+e.target.value;saveLocal();playSound(S.cfg.sound||'bell')}}
+  const bf=$('#bfold');if(bf)bf.oninput=e=>{S.scan.folder=e.target.value};
+  const ei=$('#e_img');if(ei)ei.onchange=e=>{readDraft();S.draftImgs=[...e.target.files];const y=scrollY;render();scrollTo(0,y)};
+  if(S.view==='recipe'&&S.split){const r=S.recipes[S.cur];if(r&&r.hasImg&&!OU[r.id])origURLs(r.id).then(()=>{if(S.view==='recipe'&&S.split){const y=scrollY;render();scrollTo(0,y)}})}
+  if(S.view==='book'){const keep=f=>e=>{f(e.target);if(!S.book.only)S.cfg.book={title:S.book.title,sub:S.book.sub};saveLocal();const y=scrollY;render();scrollTo(0,y)};
+    const t=$('#bk_t');if(t)t.onchange=keep(x=>S.book.title=x.value.trim());const st=$('#bk_s');if(st)st.onchange=keep(x=>S.book.sub=x.value.trim());
+    const se=$('#bk_sel');if(se)se.onchange=keep(x=>S.book.sel=x.value);const c=$('#bk_c');if(c)c.onchange=keep(x=>S.book.cover=x.checked);const im=$('#bk_i');if(im)im.onchange=keep(x=>S.book.imgs=x.checked);
+    const els=[...document.querySelectorAll('[data-img]')];bookReady=!els.length;
+    if(els.length)bookLoad=Promise.all(els.map(el=>origURLs(el.dataset.img).then(u=>Promise.all(u.map(x=>{const im=new Image();im.src=x;im.alt='Originál receptu';el.appendChild(im);return im.decode?im.decode().catch(()=>{}):null}))))).then(()=>{bookReady=true})}
   const af=$('#addf');if(af)af.onsubmit=e=>{e.preventDefault();const v=$('#newi').value.trim();if(!v)return;S.shop.items.unshift({id:uid(),name:v,qty:'',from:'',done:false});saveShop();render();$('#newi').focus()};
 }
 function readDraft(){const d=S.draft;if(!$('#ef'))return d;d.name=$('#e_name').value.trim();d.servings=parseInt($('#e_srv').value)||null;d.time=$('#e_time').value.trim()||null;d.notes=$('#e_notes').value.trim()||null;
+  d.tags=[...new Set($('#e_tags').value.split(',').map(cleanTag).filter(Boolean))];d.author=$('#e_author').value.trim()||null;d.year=$('#e_year').value.trim()||null;d.story=$('#e_story').value.trim()||null;
   document.querySelectorAll('.er').forEach(r=>{const x=d.ingredients[r.dataset.i];r.querySelectorAll('[data-f]').forEach(f=>{let v=f.value.trim();if(f.dataset.f==='qty'){v=v===''?null:+v.replace(',','.');if(!isFinite(v))v=null}x[f.dataset.f]=v||(f.dataset.f==='qty'?v:v||null)})});
   document.querySelectorAll('.er2').forEach(r=>{const s=d.steps[r.dataset.s];s.text=r.querySelector('[data-f=text]').value.trim();s.min=parseInt(r.querySelector('[data-f=min]').value)||null});return d}
 function fromSample(){const r={...JSON.parse(JSON.stringify(SAMPLE)),id:uid(),createdAt:Date.now()};saveRecipe(r);go('recipe',r.id)}
@@ -617,8 +811,32 @@ async function loadOrig(){const box=$('#origbox');if(!box)return;const r=S.recip
   box.innerHTML=o&&o.length?'<b class="small">Originál</b>':'<p class="mut small">Originální fotka je uložená jen v telefonu, kde byl recept vyfocen.</p>';if(o)for(const b of o){const im=new Image();im.src=URL.createObjectURL(b);im.alt='Fotka receptu';box.appendChild(im)}}
 const A={
   go:v=>go(v),open:v=>go('recipe',v),scan:()=>{S.scan.err='';go('scan')},sample:fromSample,
-  mode:v=>{S.scan.mode=v;S.scan.err='';render()},rmimg:v=>{S.scan.imgs.splice(+v,1);render()},convert,
-  srv:v=>{const r=S.recipes[S.cur];const c=S.srv[r.id]||r.servings||1;S.srv[r.id]=Math.max(1,c+ +v);render()},
+  mode:v=>{S.scan.mode=v;S.scan.err='';render()},rmimg:v=>{if(S.batch&&!S.batch.busy)S.batch=null;S.scan.imgs.splice(+v,1);render()},convert,
+  srv:v=>{const r=S.recipes[S.cur];const c=S.srv[r.id]||r.servings||1;let n;if(r.servings)n=Math.max(1,c+ +v);else{let i=MULT.findIndex(x=>x>=c);if(i<0)i=MULT.length-1;n=MULT[Math.max(0,Math.min(MULT.length-1,i+ +v))]}S.srv[r.id]=n;saveLocal();const y=scrollY;render();scrollTo(0,y)},
+  srvset:()=>{const r=S.recipes[S.cur];const base=r.servings||1,cur=S.srv[r.id]||base;const opts=r.servings?[...new Set([1,2,3,4,6,8,10,12,base,base*2])].sort((a,b)=>a-b):MULT;
+    sheet(`<h2>${r.servings?'Kolik porcí?':'Kolikrát recept?'}</h2><p class="mut">${r.servings?`Recept je na ${pl(base,'porci','porce','porcí')}. Množství surovin se přepočítají, i v nákupu a při vaření.`:'Recept nemá uvedený počet porcí, tak násobím množství surovin.'}</p><div class="presets">${opts.map(v=>`<button class="fchip ${v===cur?'on':''}" data-act="srvpick" data-v="${v}">${r.servings?v:fq(v,false)+'×'}${v===base?' <small>původně</small>':''}</button>`).join('')}</div>${r.servings?`<form data-sub="srvcustom" class="add"><input class="in" id="srvn" inputmode="numeric" placeholder="Jiný počet porcí" aria-label="Jiný počet porcí"><button class="btn pri" aria-label="Použít">${ic('check')}</button></form>`:''}<button class="btn blk" data-act="cls">Zavřít</button>`)},
+  srvpick:v=>{S.srv[S.cur]=+v;saveLocal();closeSheet();const y=scrollY;render();scrollTo(0,y)},
+  srvcustom:()=>{const n=parseInt($('#srvn').value);if(!(n>=1&&n<=500))return toast('Zadej počet porcí');A.srvpick(n)},
+  srvreset:()=>{delete S.srv[S.cur];saveLocal();const y=scrollY;render();scrollTo(0,y)},
+  fav:()=>{const r=S.recipes[S.cur];r.fav=!r.fav;saveRecipe(r);const y=scrollY;render();scrollTo(0,y);toast(r.fav?'Přidáno do oblíbených':'Odebráno z oblíbených')},
+  ffav:()=>{S.fav=!S.fav;S.folder='';render()},
+  tsel:v=>{S.tag=S.tag===v?'':v;render()},
+  tagpick:()=>{const r=S.recipes[S.cur];const mine=new Set(r.tags||[]);const opts=[...new Set([...TAGS,...allTags()])].sort((a,b)=>a.localeCompare(b,'cs'));
+    sheet(`<h2>Štítky</h2><p class="mut">Podle štítků recepty najdeš na hlavní stránce. Vyber, kolik chceš.</p><div class="presets">${opts.map(t=>`<button class="fchip ${mine.has(t)?'on':''}" data-act="tagtoggle" data-v="${esc(t)}" aria-pressed="${mine.has(t)}">${mine.has(t)?ic('check'):''}${esc(t)}</button>`).join('')}</div><form data-sub="tagadd" class="add"><input class="in" id="tnew" maxlength="30" placeholder="Vlastní štítek" autocomplete="off" aria-label="Vlastní štítek"><button class="btn pri" aria-label="Přidat štítek">${ic('plus')}</button></form><button class="btn blk" data-act="cls">Hotovo</button>`)},
+  tagtoggle:v=>{const r=S.recipes[S.cur];const t=new Set(r.tags||[]);t.has(v)?t.delete(v):t.add(v);r.tags=[...t];saveRecipe(r);const y=scrollY;render();scrollTo(0,y);const sb=$('#sheetBox').scrollTop;A.tagpick();$('#sheetBox').scrollTop=sb},
+  tagadd:()=>{const t=cleanTag($('#tnew').value);if(!t)return;const r=S.recipes[S.cur];r.tags=[...new Set([...(r.tags||[]),t])];saveRecipe(r);const y=scrollY;render();scrollTo(0,y);A.tagpick()},
+  story:()=>{const r=S.recipes[S.cur];sheet(`<h2>Příběh receptu</h2><p class="mut">Od koho recept je, kdy vznikl a co se k němu váže. Objeví se i v tištěné kuchařce.</p><form data-sub="storysave"><div class="row"><div style="flex:2 1 160px"><label class="f" for="st_a" style="margin-top:0">Od koho</label><input class="in" id="st_a" maxlength="60" value="${esc(r.author||'')}" placeholder="např. babička Marie"></div><div style="flex:1 1 90px"><label class="f" for="st_y" style="margin-top:0">Rok</label><input class="in" id="st_y" maxlength="20" inputmode="numeric" value="${esc(r.year||'')}" placeholder="např. 1978"></div></div><label class="f" for="st_t">Příběh nebo vzpomínka</label><textarea class="in" id="st_t" style="min-height:130px" placeholder="Kdy se recept vařil, komu chutnal, co se k němu váže…">${esc(r.story||'')}</textarea><div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="cls">Zrušit</button><button class="btn pri">Uložit</button></div></form>`)},
+  storysave:()=>{const r=S.recipes[S.cur];r.author=$('#st_a').value.trim()||null;r.year=$('#st_y').value.trim()||null;r.story=$('#st_t').value.trim()||null;saveRecipe(r);closeSheet();const y=scrollY;render();scrollTo(0,y);toast('Příběh uložen')},
+  split:()=>{S.split=!S.split;const y=scrollY;render();scrollTo(0,y);if(S.split)setTimeout(()=>{const p=$('#opane');if(p&&p.getBoundingClientRect().top>innerHeight*.6)p.scrollIntoView({behavior:'smooth',block:'start'})},50)},
+  zoom:v=>{const Z=[1,1.5,2,3];S.zoom=Z[Math.max(0,Math.min(Z.length-1,Z.indexOf(S.zoom)+ +v))];const g=$('#opane .pgs');if(g)g.style.setProperty('--z',S.zoom)},
+  cooked:()=>{markCooked(S.recipes[S.cur]);go('recipe');toast('Dobrou chuť!')},
+  book:()=>{const c=S.cfg.book||{};S.book={title:c.title||'Rodinná kuchařka',sub:c.sub||'',sel:S.fav?'fav':S.folder?'f:'+S.folder:S.tag?'t:'+S.tag:'all',cover:true,imgs:false};go('book')},
+  printOne:()=>{S.book={only:S.cur,imgs:false};go('book')},
+  print:async()=>{if(!bookReady){toast('Načítám fotky…');await bookLoad}try{window.print()}catch(e){toast('Tisk tady nejde, zkus to v Safari.')}},
+  batchGo:()=>{const sc=S.scan;if(S.batch&&S.batch.busy)return;const f=(sc.folder??S.folder??'').trim();if(!S.batch||S.batch.done){if(!sc.imgs.length)return;S.batch={pages:sc.imgs.map(i=>i.blob),pos:0,found:[],folder:f,msg:'',err:''}}else S.batch.folder=f;batchRun()},
+  batchStop:()=>{if(S.batch&&S.batch.busy){S.batch.stop=true;render()}},
+  batchReset:()=>{if(S.batch&&S.batch.busy)return;S.batch=null;S.scan.imgs=[];render()},
+  batchHome:()=>{const f=S.batch&&S.batch.folder;S.batch=null;S.scan.imgs=[];S.fav=false;S.tag='';S.folder=f||'';go('home')},
   timer:(v,b)=>startTimer(+v,b.dataset.l||'Minutka'),tstop:v=>{const i=T.findIndex(t=>t.id===v);if(i>-1)T.splice(i,1);saveT();drawTimers()},
   check:()=>go('check'),
   cook:(v)=>{try{ctx()}catch(e){}const r=S.recipes[S.cur],n=doubtCount(r);if(n&&v!=='force')return sheet(`<h2>Ještě ${n} ${n===1?'nejasné místo':n<5?'nejasná místa':'nejasných míst'}</h2><p class="mut">V receptu zůstalo něco, co jsem nepřečetl jistě. Radši to zkontroluj teď než u plotny.</p><div class="row"><button class="btn" data-act="cook" data-v="force">Přesto vařit</button><button class="btn pri" data-act="dgo">Zkontrolovat</button></div>`);closeSheet();go('cook')},
@@ -638,7 +856,7 @@ const A={
   qual:v=>{S.cfg.quality=v;saveLocal();render()},
   cmode:v=>{stopSpeak();lastStep=-1;S.cfg.cookMode=v;saveLocal();render()},
   sdone:v=>{const id=S.cur,d=new Set(S.done[id]||[]);d.has(+v)?d.delete(+v):d.add(+v);S.done[id]=[...d];const el=$('.clist'),y=el?el.scrollTop:0;render();const n=$('.clist');if(n)n.scrollTop=y},
-  fsel:v=>{S.folder=v;render()},
+  fsel:v=>{S.folder=v;S.fav=false;if(!v)S.tag='';render()},
   fnew:()=>sheet(`<h2>Nová složka</h2><p class="mut">Třeba Polévky, Pečení nebo Od babičky.</p><form data-sub="fcreate"><input class="in" id="fname" maxlength="40" placeholder="Název složky" autocomplete="off" required><div class="row" style="margin-top:14px"><button type="button" class="btn" data-act="cls">Zrušit</button><button class="btn pri">Vytvořit</button></div></form>`,'#fname'),
   fcreate:()=>{const n=$('#fname').value.trim();if(!n)return;S.cfg.folders=[...new Set([...(S.cfg.folders||[]),n])];saveLocal();closeSheet();
     if(S.pickFor){const r=S.recipes[S.pickFor];S.pickFor=null;if(r){r.folder=n;saveRecipe(r);toast('Přesunuto do složky '+n)}}else S.folder=n;render()},
@@ -652,10 +870,12 @@ const A={
   resetHave:()=>{S.have[S.cur]=[];saveLocal();render()},
   toshop:()=>{const r=S.recipes[S.cur],h=new Set(S.have[r.id]||[]),k=factor(r);let n=0;r.ingredients.forEach((x,i)=>{if(h.has(i))return;if(S.shop.items.some(s=>!s.done&&s.name.toLowerCase()===x.name.toLowerCase()&&s.from===r.name))return;S.shop.items.push({id:uid(),name:x.name,qty:qtyStr(x,k),from:r.name,done:false});n++});saveShop();toast(n?`Přidáno do nákupu: ${n}`:'Už je v nákupu');render()},
   nav:v=>{const t=$('#track');t.scrollBy({left:+v*t.clientWidth,behavior:'smooth'})},
-  edit:()=>{S.draft=JSON.parse(JSON.stringify(S.recipes[S.cur]));go('edit')},
+  edit:()=>{S.draft=JSON.parse(JSON.stringify(S.recipes[S.cur]));S.draftImgs=null;go('edit')},
   addIng:()=>{readDraft().ingredients.push({name:'',qty:null,unit:null,cat:'spiz',note:null});render()},rmIng:v=>{readDraft().ingredients.splice(+v,1);render()},
   addStep:()=>{readDraft().steps.push({text:'',min:null});render()},rmStep:v=>{readDraft().steps.splice(+v,1);render()},
-  saveEdit:()=>{const d=readDraft();d.ingredients=d.ingredients.filter(i=>i.name);d.steps=d.steps.filter(s=>s.text);d.name=d.name||'Bez názvu';delete d.isNew;saveRecipe(d);S.draft=null;go('recipe',d.id);toast('Uloženo')},
+  saveEdit:async()=>{const d=readDraft();d.ingredients=d.ingredients.filter(i=>i.name);d.steps=d.steps.filter(s=>s.text);d.name=d.name||'Bez názvu';delete d.isNew;
+    const im=S.draftImgs;S.draftImgs=null;if(im&&im.length){try{const o=[];for(const f of im)o.push(await shrink(f,1800,.82));await IDB.put(d.id,o);d.hasImg=o.length;d.thumb=await dataURL(await shrink(im[0],360,.6));delete OU[d.id]}catch(e){toast(e.message||'Fotku se nepodařilo uložit')}}
+    saveRecipe(d);S.draft=null;go('recipe',d.id);toast('Uloženo')},
   del:()=>sheet(`<h2>Smazat recept?</h2><p class="mut">${esc(S.recipes[S.cur].name)} zmizí ze všech zařízení.</p><div class="row"><button class="btn" data-act="cls">Zrušit</button><button class="btn pri" data-act="delOk">Smazat</button></div>`),
   cls:closeSheet,delOk:()=>{const r=S.recipes[S.cur];saveRecipe({id:r.id,deleted:true,createdAt:r.createdAt,name:r.name,ingredients:[],steps:[]});closeSheet();go('home');toast('Recept smazán')},
   buy:v=>{const i=S.shop.items.find(x=>x.id===v);if(i){i.done=!i.done;saveShop();render()}},
